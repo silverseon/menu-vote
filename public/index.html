@@ -329,8 +329,8 @@ function showView(){
   $('#meName').textContent = S.name;
   if (!has) setTimeout(() => $('#nick').focus(), 50);
 }
-// 이름이 같으면 어느 휴대폰에서 들어와도 같은 사람 (띄어쓰기, 영문 대소문자는 무시)
-const normName = n => (n || '').normalize('NFC').replace(/\s+/g, '').toLowerCase();
+// 이름이 같으면 어느 휴대폰에서 들어와도 같은 사람. 글자가 완전히 같아야 하고 띄어쓰기, 대소문자도 구분한다 (앞뒤 공백만 제거)
+const normName = n => (n || '').normalize('NFC').trim();
 const sameName = (a, b) => normName(a) === normName(b);
 const voteOf = name => S.votes.find(v => sameName(v.name, name));
 function saveNick(){

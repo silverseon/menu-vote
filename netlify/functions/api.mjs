@@ -74,9 +74,9 @@ async function load(store) {
   return { rev: h.digest('hex').slice(0, 20), state };
 }
 
-// 이름이 같으면 기기나 브라우저가 달라도 같은 사람이다 (띄어쓰기와 영문 대소문자는 무시)
+// 이름이 같으면 기기나 브라우저가 달라도 같은 사람이다. 글자가 완전히 같아야 하고 띄어쓰기, 대소문자도 구분한다 (앞뒤 공백만 제거)
 const personId = (name) => {
-  const n = String(name ?? '').normalize('NFC').replace(/\s+/g, '').toLowerCase();
+  const n = str(String(name ?? '').normalize('NFC'), 12);
   return n ? createHash('sha256').update(n).digest('hex').slice(0, 24) : null;
 };
 
