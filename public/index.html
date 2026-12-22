@@ -91,7 +91,7 @@ h1{font-size:26px;margin:4px 0 2px;letter-spacing:-.5px}
 .vs{display:grid;grid-template-columns:1fr;gap:8px;margin-top:auto;padding-top:10px}
 .vb{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 6px;font-weight:700;font-size:16px;cursor:pointer;display:flex;justify-content:center;gap:4px;align-items:center;font-variant-numeric:tabular-nums}
 .vb:active{transform:scale(.95)}
-.vb.on.want{background:var(--red);border-color:var(--red);color:var(--red-ink)}
+.vb.on{background:var(--red);border-color:var(--red);color:var(--red-ink)}
 .vb.on.pass{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .x{position:absolute;top:6px;right:6px;border:0;background:none;color:var(--sub);font-size:22px;line-height:1;width:38px;height:38px;border-radius:50%;cursor:pointer}
 .x.arm{width:auto;padding:0 10px;background:var(--red);color:var(--red-ink);font-size:14px;font-weight:700;border-radius:999px}
@@ -167,6 +167,20 @@ h1{font-size:26px;margin:4px 0 2px;letter-spacing:-.5px}
 .sg .sub{margin-top:8px;padding-top:8px;border-top:2px dashed var(--line);font-size:15px;line-height:1.7}
 .vb{white-space:nowrap;flex-wrap:wrap;gap:4px 6px}
 .card.lead1{padding-top:22px}
+.sheet-bg{display:flex;visibility:hidden;opacity:0;transition:opacity .28s ease,visibility 0s .28s}
+.sheet-bg.open{visibility:visible;opacity:1;transition:opacity .28s ease,visibility 0s}
+.sheet{transform:translateY(100%);transition:transform .4s cubic-bezier(.22,.8,.3,1)}
+.dlg{transform:translateY(10px) scale(.94);transition:transform .32s cubic-bezier(.22,.8,.3,1)}
+.sheet-bg.open .sheet,.sheet-bg.open .dlg{transform:none}
+button,.linkbtn{transition:transform .18s ease,background-color .2s ease,border-color .2s ease;-webkit-tap-highlight-color:transparent}
+.tab:active,.ghost:active,.chip:active,.sadd:active,.add:active,.opt:active,.srow button:active,.linkbtn:active{transform:scale(.97)}
+.nums .sel,.emojis .sel{animation:pick .28s cubic-bezier(.22,.8,.3,1)}
+@keyframes pick{from{transform:scale(.88)}}
+.toast{transition:opacity .3s ease,transform .35s cubic-bezier(.22,.8,.3,1)}
+.guide{interpolate-size:allow-keywords}
+.guide::details-content{height:0;overflow:clip;transition:height .35s cubic-bezier(.22,.8,.3,1),content-visibility .35s allow-discrete}
+.guide[open]::details-content{height:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,::details-content{animation-duration:.01ms!important;transition-duration:.01ms!important;transition-delay:0s!important}}
 </style>
 </head>
 <body>
@@ -327,6 +341,7 @@ function showView(){
   const has = !!S.name.trim();
   $('#intro').hidden = has; $('#main').hidden = !has;
   $('#meName').textContent = S.name;
+  move(has ? $('#main') : $('#intro'), [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], 420);
   if (!has) setTimeout(() => $('#nick').focus(), 50);
 }
 // 이름이 같으면 어느 휴대폰에서 들어와도 같은 사람. 글자가 완전히 같아야 하고 띄어쓰기, 대소문자도 구분한다 (앞뒤 공백만 제거)
@@ -348,9 +363,8 @@ function saveNick(){
 }
 $('#nickGo').onclick = saveNick;
 $('#nick').addEventListener('keydown', e => { if (e.key === 'Enter') saveNick(); });
-$('#changeNick').onclick = () => { $('#nick').value = S.name; $('#intro').hidden = false; $('#main').hidden = true; setTimeout(() => $('#nick').focus(), 50); };
+$('#changeNick').onclick = () => { $('#nick').value = S.name; $('#intro').hidden = false; $('#main').hidden = true; move($('#intro'), [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], 420); setTimeout(() => $('#nick').focus(), 50); };
 function nudge(){ S.name = ''; showView(); toast('먼저 닉네임을 적어 주세요'); }
-showView();
 
 /* ---------- polls ---------- */
 const curPoll = () => S.polls.find(p => p.id === S.sel) || null;
@@ -451,14 +465,88 @@ function pick(id, kind){
   saveVote(S.name, { [id]: !!next[id] });
 }
 
-/* ---------- render ---------- */
+/* ---------- 부드러운 움직임 ----------
+   draw()는 화면을 새로 그린다. 그리기 전 모습을 기억해 두었다가 바뀐 부분만 이어서 움직인다. */
+const EASE = 'cubic-bezier(.22,.8,.3,1)';
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const running = new Map(); // 움직이는 도중에 다시 그려져도 끊기지 않게 이어 붙인다
+let lastSel = null;
+const slides = k => /^(m:|b:|s:|t:|add$)/.test(k);
+const paints = k => /^(v:|p:|t:)/.test(k);
+function move(el, frames, ms, delay = 0){
+  if (calm.matches || !el || !el.animate) return null;
+  return el.animate(frames, { duration: ms, delay, easing: EASE, fill: 'backwards' });
+}
+function moveKey(el, tag, frames, ms, delay = 0){
+  const id = el.dataset.k + '|' + tag;
+  running.set(id, { k: el.dataset.k, frames, ms, delay, at: performance.now() });
+  move(el, frames, ms, delay);
+}
+function snap(){
+  const m = new Map();
+  document.querySelectorAll('#main [data-k]').forEach(el => {
+    const k = el.dataset.k, o = { el, r: el.getBoundingClientRect(), text: el.textContent };
+    if (paints(k)){ const c = getComputedStyle(el); o.on = el.classList.contains('on'); o.c = { backgroundColor: c.backgroundColor, color: c.color, borderColor: c.borderTopColor }; }
+    if (k[0] === 'f'){ o.w = el.style.width; o.now = el.parentNode.clientWidth ? o.r.width / el.parentNode.clientWidth * 100 : 0; }
+    m.set(k, o);
+  });
+  return m;
+}
+function leave(o){
+  const g = o.el.cloneNode(true); g.removeAttribute('data-k'); g.querySelectorAll('[data-k]').forEach(x => x.removeAttribute('data-k'));
+  Object.assign(g.style, { position: 'fixed', left: o.r.left + 'px', top: o.r.top + 'px', width: o.r.width + 'px', height: o.r.height + 'px', margin: 0, zIndex: 5, pointerEvents: 'none' });
+  g.setAttribute('aria-hidden', 'true'); g.inert = true;
+  document.body.append(g);
+  move(g, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.9)' }], 260); setTimeout(() => g.remove(), 240);
+}
 function render(){
+  if (calm.matches || document.hidden || $('#main').hidden) { draw(); lastSel = S.sel; return; }
+  const old = snap(), tabsX = $('#tabs').scrollLeft;
+  draw();
+  $('#tabs').scrollLeft = tabsX;
+  const now = performance.now(), els = new Map([...document.querySelectorAll('#main [data-k]')].map(el => [el.dataset.k, el]));
+  const switched = lastSel !== S.sel; lastSel = S.sel;
+  for (const [id, a] of running){
+    const el = els.get(a.k), t = now - a.at;
+    if (switched || !el || t >= a.ms + a.delay){ running.delete(id); continue; }
+    const an = move(el, a.frames, a.ms, a.delay); if (an) an.currentTime = t;
+  }
+  if (switched) move($('#pollBody'), [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], 380);
+  const rects = new Map([...els].filter(([k]) => slides(k)).map(([k, el]) => [k, el.offsetParent ? el.getBoundingClientRect() : null]));
+  let fresh = 0;
+  els.forEach((el, k) => {
+    const o = old.get(k);
+    if (switched && k[0] !== 't') return;
+    if (!o){
+      if (slides(k) && k !== 'add') moveKey(el, 'in', [{ opacity: 0, transform: 'translateY(12px) scale(.95)' }, { opacity: 1, transform: 'none' }], 380, Math.min(fresh++, 8) * 35);
+      if (k[0] === 'f') moveKey(el, 'w', [{ width: '0%' }, { width: el.style.width }], 600);
+      return;
+    }
+    const r = rects.get(k);
+    if (r && o.r.width && !running.has(k + '|in')){
+      const dx = o.r.left - r.left, dy = o.r.top - r.top;
+      if (Math.abs(dx) > 1 || Math.abs(dy) > 1) move(el, [{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], 420);
+    }
+    if (o.c && o.on !== el.classList.contains('on')){
+      const c = getComputedStyle(el), to = { backgroundColor: c.backgroundColor, color: c.color, borderColor: c.borderTopColor };
+      running.delete(k + '|c'); moveKey(el, 'c', [o.c, to], 300);
+      if (k[0] !== 't') moveKey(el, 'pop', [{ scale: .95 }, { scale: 1.03, offset: .55 }, { scale: 1 }], 380);
+    }
+    if (k[0] === 'f' && o.w !== el.style.width) moveKey(el, 'w', [{ width: o.now + '%' }, { width: el.style.width }], 600);
+    if ((k[0] === 'n' || k[0] === 'c') && o.text !== el.textContent) moveKey(el, 'pop', [{ scale: 1.35 }, { scale: 1 }], 420);
+    if (k === 'top' && o.text !== el.textContent) moveKey(el, 'in', [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 380);
+  });
+  if (!switched) old.forEach((o, k) => { if (/^(m|s|b):/.test(k) && !els.has(k) && o.r.width && o.r.bottom > 0 && o.r.top < innerHeight) leave(o); });
+}
+
+/* ---------- render ---------- */
+function draw(){
   ensureSel();
   const poll = curPoll();
 
   // tabs
   const tabs = $('#tabs'); tabs.replaceChildren();
-  S.polls.forEach(p => tabs.append(h('button', { class: 'tab' + (p.id === S.sel ? ' on' : ''), onclick: () => selectPoll(p.id) },
+  S.polls.forEach(p => tabs.append(h('button', { 'data-k': 't:' + p.id, class: 'tab' + (p.id === S.sel ? ' on' : ''), onclick: () => selectPoll(p.id) },
     (p.emoji || '🍽️') + ' ' + p.title, p.closed ? h('i', {}, '마감') : null)));
   if (db && S.canWrite !== false) tabs.append(h('button', { class: 'tab plus', onclick: openPollSheet }, '＋ 새 투표'));
   tabs.hidden = !tabs.childNodes.length;
@@ -500,7 +588,7 @@ function render(){
     title = ties.slice(0, 3).map(o => o.m.name).join(' · ') + (ties.length > 3 ? ' 외' : '');
     sub = `${top.want.length}명이 먹고 싶어해요`;
   } else { label = '현재 1위 후보'; title = '아직 표가 없어요'; sub = closed ? '투표가 마감됐어요' : '아래 메뉴 카드에서 먹고 싶은 걸 눌러 주세요!'; }
-  b.append(h('div', { class: 't' }, h('small', {}, label), h('b', {}, title), h('span', {}, sub),
+  b.append(h('div', { 'data-k': 'top', class: 't' }, h('small', {}, label), h('b', {}, title), h('span', {}, sub),
     randM ? h('div', {}, h('button', { class: 'back', onclick: () => { S.rand = null; render(); } }, '투표 1위 보기')) : null));
   if (list.length) b.append(h('button', { class: 'rbtn', onclick: openRandom }, '🎲 랜덤 뽑기'));
 
@@ -509,11 +597,11 @@ function render(){
   const withVotes = ranked.filter(o => o.want.length > 0).slice(0, 6);
   if (!withVotes.length) bars.append(h('div', { class: 'empty' }, '아직 투표가 없어요. 카드에서 먹고 싶은 메뉴를 눌러 보세요.'));
   const denom = Math.max(people, 1);
-  withVotes.forEach((o, i) => bars.append(h('div', { class: 'bar' + (i === 0 ? ' first' : '') },
+  withVotes.forEach((o, i) => bars.append(h('div', { 'data-k': 'b:' + o.m.id, class: 'bar' + (i === 0 ? ' first' : '') },
     h('div', { class: 'rk' }, ['🥇', '🥈', '🥉'][i] || String(i + 1)),
     h('div', { class: 'ic' }, o.m.emoji || '🍽️'),
-    h('div', { class: 'bd' }, h('div', { class: 'nm' }, o.m.name), h('div', { class: 'tr' }, h('div', { class: 'fl', style: `width:${Math.max(6, Math.round(o.want.length / denom * 100))}%` }))),
-    h('div', { class: 'ct' }, String(o.want.length), h('small', {}, '명')))));
+    h('div', { class: 'bd' }, h('div', { class: 'nm' }, o.m.name), h('div', { class: 'tr' }, h('div', { 'data-k': 'f:' + o.m.id, class: 'fl', style: `width:${Math.max(6, Math.round(o.want.length / denom * 100))}%` }))),
+    h('div', { 'data-k': 'c:' + o.m.id, class: 'ct' }, String(o.want.length), h('small', {}, '명')))));
 
   // grid
   const g = $('#grid'); g.replaceChildren();
@@ -527,7 +615,7 @@ function render(){
     const on = mine[m.id] === 'want';
     const sides = sidesAll.filter(x => x.menuId === m.id);
     const okLink = m.link && /^https?:\/\//i.test(m.link);
-    g.append(h('div', { class: 'card' + (m.id === leadId ? ' lead1' : '') + (closed ? ' closed' : '') },
+    g.append(h('div', { 'data-k': 'm:' + m.id, class: 'card' + (m.id === leadId ? ' lead1' : '') + (closed ? ' closed' : '') },
       m.id === leadId ? h('div', { class: 'crown' }, '👑 1위') : null,
       !closed ? h('button', { class: 'mm', 'aria-label': '메뉴 더보기', onclick: () => openMenuActions(m.id) }, '⋯') : null,
       h('div', { class: 'em' }, m.emoji || '🍽️'),
@@ -536,19 +624,19 @@ function render(){
       m.byName ? h('div', { class: 'byu' }, '✍️ ' + m.byName + '님이 올렸어요') : null,
       okLink ? h('a', { class: 'linkbtn', href: m.link, target: '_blank', rel: 'noopener noreferrer' }, '🔗 가게 정보 보기') : null,
       h('div', { class: 'who' }, o.want.length ? '👥 ' + o.want.join(', ') : ''),
-      h('button', { class: 'vb' + (on ? ' on' : ''), onclick: () => pick(m.id, 'want') }, on ? '✅ 선택했어요' : '👍 먹고 싶어요', h('b', {}, o.want.length + '명')),
+      h('button', { 'data-k': 'v:' + m.id, class: 'vb' + (on ? ' on' : ''), onclick: () => pick(m.id, 'want') }, on ? '✅ 선택했어요' : '👍 먹고 싶어요', h('b', { 'data-k': 'n:' + m.id }, o.want.length + '명')),
       h('div', { class: 'sides' },
         h('div', { class: 'sl' }, '🥤 사이드'),
         sides.length ? h('div', { class: 'sn2' }, '먹고 싶은 사이드를 눌러서 골라요') : null,
         sides.length ? h('div', { class: 'chips' }, sides.map(sd => {
           const sk = 's:' + sd.id, sOn = mine[sk] === 'want', sCan = !closed, sArm = S.armedSide === sd.id;
-          return h('span', { class: 'chipw' },
-            h('button', { class: 'chip' + (sOn ? ' on' : ''), onclick: () => pick(sk, 'want') }, (sOn ? '✔ ' : '') + sd.name, h('i', {}, String(sideN[sk] || 0))),
+          return h('span', { 'data-k': 's:' + sd.id, class: 'chipw' },
+            h('button', { 'data-k': 'p:' + sd.id, class: 'chip' + (sOn ? ' on' : ''), onclick: () => pick(sk, 'want') }, (sOn ? '✔ ' : '') + sd.name, h('i', {}, String(sideN[sk] || 0))),
             sCan ? h('button', { class: 'cx' + (sArm ? ' arm' : ''), 'aria-label': '사이드 삭제', onclick: () => delSide(sd.id) }, sArm ? '삭제?' : '×') : null);
         })) : h('div', { class: 'sn' }, '아직 없어요'),
         closed ? null : h('button', { class: 'sadd', onclick: () => openSide(m.id) }, '＋ 사이드 추가'))));
   });
-  if (S.got.menus && !closed) g.append(h('button', { class: 'add', onclick: () => openSheet() }, h('b', {}, '＋'), '메뉴 더 올리기'));
+  if (S.got.menus && !closed) g.append(h('button', { 'data-k': 'add', class: 'add', onclick: () => openSheet() }, h('b', {}, '＋'), '메뉴 더 올리기'));
 
   const ids = pollKeys();
   $('#resetMine').hidden = !ids.some(id => mine[id]);
@@ -758,8 +846,8 @@ function summaryText(){
 function openSummary(){ sumBg.classList.add('open'); renderSummary(); }
 $('#sumClose').onclick = () => sumBg.classList.remove('open');
 sumBg.addEventListener('click', e => { if (e.target === sumBg) sumBg.classList.remove('open'); });
-$('#stMenu').onclick = () => { S.sumTab = 'menu'; renderSummary(); };
-$('#stPerson').onclick = () => { S.sumTab = 'person'; renderSummary(); };
+$('#stMenu').onclick = () => { S.sumTab = 'menu'; renderSummary(); move($('#sumBody'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 300); };
+$('#stPerson').onclick = () => { S.sumTab = 'person'; renderSummary(); move($('#sumBody'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 300); };
 $('#sumCopy').onclick = () => copyText(summaryText(), '복사했어요. 카톡에 붙여넣기 해 보세요');
 
 /* ---------- resets ---------- */
@@ -815,6 +903,7 @@ const API = (() => {
 
 /* ---------- boot ---------- */
 (async () => {
+  showView();
   render();
   db = API; S.canWrite = true;
   const slow = setTimeout(() => { if (!S.got.polls) showNotice('데이터를 아직 불러오지 못했어요. 네트워크를 확인해 주세요.'); }, 10000);
