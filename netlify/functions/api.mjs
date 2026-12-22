@@ -92,6 +92,16 @@ async function vote(store, s, { name, changes }) {
   return store.setJSON(`votes/${id}`, { name: str(name, 12), picks, t: Date.now() });
 }
 
+// 한 투표에 딸린 모두의 표를 지운다 (메뉴와 사이드, 다른 투표의 표는 그대로)
+async function resetPoll(store, s, { id }) {
+  if (!ID.test(id || '') || !has(s.polls, id)) throw new Bad('poll');
+  const inPoll = (k) => (k.startsWith('s:') ? s.sides[k.slice(2)] : s.menus[k])?.pollId === id;
+  return Promise.all(Object.entries(s.votes).map(([vid, v]) => {
+    const keep = Object.fromEntries(Object.entries(v.picks || {}).filter(([k]) => !inPoll(k)));
+    return Object.keys(keep).length === Object.keys(v.picks || {}).length ? null : store.setJSON(`votes/${vid}`, { ...v, picks: keep, t: Date.now() });
+  }));
+}
+
 async function apply(store, s, { op, col, id, data }) {
   if (!COLLECTIONS.includes(col) || col === 'votes' || !ID.test(id || '') || id === '__proto__') throw new Bad('path');
   const c = s[col], key = `${col}/${id}`;
@@ -126,7 +136,9 @@ export default async (req) => {
     if (text.length > 100000) return json({ error: 'size' }, 413);
     let body; try { body = JSON.parse(text); } catch { return json({ error: 'json' }, 400); }
     const { state } = await load(store);
-    if (body?.op === 'vote') await vote(store, state, body); else await apply(store, state, body || {});
+    if (body?.op === 'vote') await vote(store, state, body);
+    else if (body?.op === 'resetPoll') await resetPoll(store, state, body);
+    else await apply(store, state, body || {});
     return json(await load(store));
   } catch (e) {
     if (e instanceof Bad) return json({ error: e.message }, 400);
