@@ -156,6 +156,23 @@ b{font-family:var(--point);font-weight:400}
 .foot{margin-top:44px;padding-top:28px;border-top:1px solid var(--line);text-align:center}
 .foot .ghost{padding:14px 28px}
 
+/* 주문 받기: 수량 */
+.step{margin-top:auto;display:flex;align-items:center;justify-content:space-between;background:var(--main);color:var(--main-ink);border-radius:14px;padding:4px}
+.step button{flex:none;width:42px;height:42px;border:0;border-radius:11px;background:rgba(255,255,255,.18);color:inherit;font-size:24px;line-height:1;padding:0}
+.step output{font-family:var(--point);font-size:20px;min-width:28px;text-align:center}
+.sidebox{border:1.5px solid var(--main);border-radius:14px;padding:10px 6px 6px}
+.sidebox .sh1{display:flex;justify-content:space-between;gap:6px;font-size:15px;line-height:1.35;padding:0 6px 8px}
+.sidebox .step button{width:38px;height:36px}
+.sidebox .step output{font-size:18px}
+.mine{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.25)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 20px}
+.mode{border:2px solid var(--line);background:none;border-radius:18px;padding:16px 14px;text-align:left;font-size:18px}
+.mode i{display:block;font-style:normal;font-size:26px;margin-bottom:6px}
+.mode small{display:block;font:400 15px/1.45 var(--body);color:var(--sub);margin-top:5px}
+.mode.on{border-color:var(--main);background:var(--soft)}
+.sg.total{background:var(--main);color:var(--main-ink)}
+.total .nl{font-size:16px}
+
 /* 아래에서 올라오는 창, 확인 창 */
 .sheet-bg{position:fixed;inset:0;background:rgba(12,18,36,.5);display:flex;align-items:flex-end;justify-content:center;z-index:50;visibility:hidden;opacity:0;transition:opacity .28s ease,visibility 0s .28s}
 .sheet-bg.open{visibility:visible;opacity:1;transition:opacity .28s ease,visibility 0s}
@@ -226,6 +243,7 @@ b{font-family:var(--point);font-weight:400}
     <summary>📖 이렇게 쓰세요</summary>
     <ol>
       <li>먹고 싶은 메뉴의 <b>👍 먹고 싶어요</b>를 눌러요. 한 번 더 누르면 취소돼요.</li>
+      <li><b>주문 받기</b>에서는 <b>담기</b>를 누르고 <b>－ ＋</b>로 개수를 맞춰요.</li>
       <li>사이드도 먹고 싶으면 <b>＋ 사이드 추가</b>를 누르거나, 이미 올라온 사이드 이름을 눌러요.</li>
       <li><b>가게 정보 보기</b>가 있으면 눌러서 메뉴판을 볼 수 있어요.</li>
       <li>메뉴를 고치거나 지우려면 카드 오른쪽 위의 <b>점 세 개</b>를 눌러요.</li>
@@ -239,10 +257,10 @@ b{font-family:var(--point);font-weight:400}
     <div id="phead"></div>
     <div class="banner" id="banner"></div>
 
-    <div class="sec"><h2>🔥 지금 인기 메뉴</h2><small>실시간으로 바뀌어요</small></div>
-    <div class="panel"><div class="bars" id="bars"></div></div>
+    <div id="popular"><div class="sec"><h2>🔥 지금 인기 메뉴</h2><small>실시간으로 바뀌어요</small></div>
+    <div class="panel"><div class="bars" id="bars"></div></div></div>
 
-    <div class="sec"><h2>메뉴 고르기</h2><small id="mcount"></small></div>
+    <div class="sec"><h2 id="gridTitle">메뉴 고르기</h2><small id="mcount"></small></div>
     <div class="grid" id="grid"></div>
 
     <div class="foot">
@@ -259,17 +277,22 @@ b{font-family:var(--point);font-weight:400}
     <input class="field" type="text" id="inDesc" maxlength="30" placeholder="가게명이나 한마디 (선택)" autocomplete="off">
     <input class="field" type="text" id="inLink" inputmode="url" placeholder="가게 정보·메뉴판 링크 (선택)" autocomplete="off">
     <p class="sh">지도 앱에서 공유한 글을 통째로 붙여 넣어도 돼요. 주소만 골라서 저장해요.</p>
+    <p class="sh" id="autoHint"></p>
     <div class="srow"><button id="cancel">닫기</button><button class="go" id="submit">추가</button></div>
   </div>
 </div>
 
 <div class="sheet-bg" id="pollBg">
-  <div class="sheet" role="dialog" aria-label="새 투표 열기">
-    <h3 id="pollSheetTitle">＋ 새 투표 열기</h3>
+  <div class="sheet" role="dialog" aria-label="새로 만들기">
+    <h3 id="pollSheetTitle">새로 만들기</h3>
+    <div class="modes" id="pModes">
+      <button class="mode" id="modeVote"><i>🗳️</i>뭐 먹을지 정하기<small>먹고 싶은 걸 골라 1위를 뽑아요</small></button>
+      <button class="mode" id="modeOrder"><i>🧾</i>주문 받기<small>각자 메뉴와 개수를 담아요</small></button>
+    </div>
     <div class="emojis" id="pemojis"></div>
-    <input class="field" type="text" id="pTitle" maxlength="16" placeholder="투표 이름 (예: 저녁 식사, 간식, 추가 주문)" autocomplete="off">
+    <input class="field" type="text" id="pTitle" maxlength="16" placeholder="이름 (예: 저녁 식사, 간식, 추가 주문)" autocomplete="off">
     <input class="field" type="text" id="pLink" inputmode="url" placeholder="메뉴판·가게 정보 링크 (선택)" autocomplete="off">
-    <p class="sh">링크를 넣으면 투표 위쪽에 ‘메뉴판 보기’가 생겨요. 지도 앱에서 공유한 글을 통째로 붙여 넣어도 돼요.</p>
+    <p class="sh">링크를 넣으면 ‘메뉴판 보기’ 버튼이 생겨요. 지도 앱에서 공유한 글을 통째로 붙여 넣어도 돼요.</p>
     <label class="chk" id="pDefaultsRow"><input type="checkbox" id="pDefaults" checked> 기본 메뉴 4개로 시작하기 (피자·치킨·족발+막국수·떡볶이)</label>
     <div class="srow"><button id="pCancel">닫기</button><button class="go" id="pSubmit">투표 열기</button></div>
   </div>
@@ -287,9 +310,9 @@ b{font-family:var(--point);font-weight:400}
   <div class="sheet" role="dialog" aria-label="투표 관리">
     <h3 id="pactTitle"></h3>
     <div class="opts">
-      <button class="opt" id="pactEdit">투표 수정하기<small>이름, 그림, 메뉴판 링크를 바꿔요</small></button>
+      <button class="opt" id="pactEdit"></button>
       <button class="opt" id="pactClose"></button>
-      <button class="opt danger" id="pactDel">투표 삭제하기<small>메뉴와 투표가 모두 사라져요</small></button>
+      <button class="opt danger" id="pactDel"></button>
     </div>
     <div class="srow"><button id="pactCancel">닫기</button></div>
   </div>
@@ -297,10 +320,10 @@ b{font-family:var(--point);font-weight:400}
 
 <div class="sheet-bg" id="resetBg">
   <div class="sheet" role="dialog" aria-label="투표 초기화">
-    <h3>투표 초기화</h3>
+    <h3 id="resetTitle">투표 초기화</h3>
     <div class="opts">
-      <button class="opt" id="resetMine">내 투표만 지우기<small>내가 고른 메뉴와 사이드만 취소해요</small></button>
-      <button class="opt danger" id="resetAll">모두의 투표 지우기<small>메뉴는 남기고, 모든 사람의 표를 지워요</small></button>
+      <button class="opt" id="resetMine"></button>
+      <button class="opt danger" id="resetAll"></button>
     </div>
     <div class="srow"><button id="resetCancel">닫기</button></div>
   </div>
@@ -329,7 +352,7 @@ b{font-family:var(--point);font-weight:400}
 <div class="sheet-bg" id="sumBg">
   <div class="sheet tall" role="dialog" aria-label="주문 취합">
     <h3>📋 주문 취합</h3>
-    <p class="sh">누가 어떤 메뉴를 골랐는지 한눈에 볼 수 있어요. 투표가 바뀌면 여기도 바로 바뀌어요.</p>
+    <p class="sh">누가 어떤 메뉴를 골랐는지 한눈에 볼 수 있어요. 바뀌면 여기도 바로 바뀌어요.</p>
     <div class="sumtabs"><button id="stMenu">🍽️ 메뉴별</button><button id="stPerson">🙋 사람별</button></div>
     <div id="sumBody"></div>
     <div class="srow"><button id="sumCopy">📋 글자로 복사</button><button class="go" id="sumClose">닫기</button></div>
@@ -419,10 +442,10 @@ function saveNick(){
   if (!v){ const i = $('#nick'); i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake'); i.focus(); return; }
   const prev = S.name; S.name = v;
   try { localStorage.setItem('dv_name', v); } catch(e){}
-  S.optim = null;
+  flushQty(); S.optim = null;
   const old = prev && !sameName(prev, v) ? voteOf(prev) : null, has = x => !!x && Object.keys(x.picks || {}).length > 0;
   if (db && has(old) && !has(voteOf(v))){
-    const keys = Object.keys(old.picks), all = on => Object.fromEntries(keys.map(k => [k, on]));
+    const kept = { ...old.picks }, all = on => Object.fromEntries(Object.keys(kept).map(k => [k, on ? kept[k] : false]));
     askConfirm('고른 메뉴도 옮길까요?', `‘${prev}’ 이름으로 고른 메뉴를 ‘${v}’ 이름으로 옮겨요. 다른 분이 이 휴대폰을 쓰는 거라면 취소를 눌러 주세요.`, '옮기기', () => { saveVote(v, all(true)); saveVote(prev, all(false)); });
   }
   renaming = false; syncLayer();
@@ -476,23 +499,30 @@ cfBg.addEventListener('click', e => { if (e.target === cfBg){ cfOk = null; close
 $('#cfYes').onclick = () => { const f = cfOk; cfOk = null; closeLayer(cfBg); if (f) f(); };
 // 만든 사람과 닉네임이 똑같을 때만 마감, 다시 열기, 삭제를 할 수 있다 (서버에서도 확인한다)
 const ownsPoll = p => !p.byName || sameName(p.byName, S.name);
+// 방식: 뭐 먹을지 정하기(투표) / 주문 받기(수량)
+const isOrder = p => !!p && p.mode === 'order';
+const word = p => isOrder(p) ? '주문' : '투표';
+const qty = v => v === 'want' ? 1 : (Number(v) || 0);
 function toggleClosed(){
   const p = curPoll(); if (!p || !ownsPoll(p)) return;
-  const go = () => db.doc('polls/' + p.id).update({ closed: !p.closed }).then(() => { if (!p.closed) toast('투표를 마감했어요 🏁'); }).catch(() => toast('변경할 수 없어요'));
+  const go = () => db.doc('polls/' + p.id).update({ closed: !p.closed }).then(() => { if (!p.closed) toast(word(p) + '를 마감했어요 🏁'.replace('를', isOrder(p) ? '을' : '를')); }).catch(() => toast('변경할 수 없어요'));
   if (p.closed) return go();
-  askConfirm('투표를 마감할까요?', '마감하면 더 이상 투표하거나 메뉴를 올릴 수 없어요. 마감한 뒤에도 ‘다시 열기’로 되돌릴 수 있어요.', '마감하기', go);
+  askConfirm(isOrder(p) ? '주문을 마감할까요?' : '투표를 마감할까요?', (isOrder(p) ? '마감하면 더 이상 담거나 메뉴를 올릴 수 없어요.' : '마감하면 더 이상 투표하거나 메뉴를 올릴 수 없어요.') + ' 마감한 뒤에도 ‘다시 열기’로 되돌릴 수 있어요.', '마감하기', go);
 }
 function delPoll(){
   const p = curPoll(); if (!p || !ownsPoll(p)) return;
-  askConfirm('투표를 삭제할까요?', `‘${p.title}’의 메뉴와 투표가 모두 사라져요. 되돌릴 수 없어요.`, '삭제하기', () => {
-    db.doc('polls/' + p.id).delete().then(() => { S.sel = null; render(); toast('투표를 삭제했어요'); }).catch(() => toast('삭제할 수 없어요'));
+  askConfirm(isOrder(p) ? '주문을 삭제할까요?' : '투표를 삭제할까요?', `‘${p.title}’의 메뉴와 ${isOrder(p) ? '주문이' : '투표가'} 모두 사라져요. 되돌릴 수 없어요.`, '삭제하기', () => {
+    db.doc('polls/' + p.id).delete().then(() => { S.sel = null; render(); toast('삭제했어요'); }).catch(() => toast('삭제할 수 없어요'));
   });
 }
 const pactBg = $('#pactBg'), resetBg = $('#resetBg');
 function openPollActions(){
   const p = curPoll(); if (!p || !ownsPoll(p)) return;
   $('#pactTitle').textContent = (p.emoji || '🍽️') + ' ' + p.title;
-  $('#pactClose').replaceChildren(p.closed ? '투표 다시 열기' : '투표 마감하기', h('small', {}, p.closed ? '다시 투표하고 메뉴를 올릴 수 있어요' : '더 이상 투표할 수 없게 멈춰요'));
+  const w = word(p), act = isOrder(p) ? '담을' : '투표할';
+  $('#pactEdit').replaceChildren(w + ' 수정하기', h('small', {}, '이름, 그림, 메뉴판 링크를 바꿔요'));
+  $('#pactClose').replaceChildren(w + (p.closed ? ' 다시 열기' : ' 마감하기'), h('small', {}, p.closed ? `다시 ${act} 수 있게 열어요` : `더 이상 ${act} 수 없게 멈춰요`));
+  $('#pactDel').replaceChildren(w + ' 삭제하기', h('small', {}, isOrder(p) ? '메뉴와 주문이 모두 사라져요' : '메뉴와 투표가 모두 사라져요'));
   openLayer(pactBg);
 }
 [[pactBg, '#pactCancel'], [resetBg, '#resetCancel']].forEach(([bg, no]) => {
@@ -509,21 +539,26 @@ function myPicks(){
   const v = voteOf(S.name);
   return (v && v.picks) || {};
 }
+// 방금 누른 내 선택은 저장이 끝나기 전에도 화면 숫자에 바로 반영한다
+function liveVotes(){
+  if (!S.optim) return S.votes;
+  const mine = voteOf(S.name);
+  return [...S.votes.filter(v => v !== mine), { ...(mine || {}), name: S.name, picks: S.optim }];
+}
 function stats(){
-  const menus = curMenus();
-  const out = menus.map(m => ({ m, want: [], pass: 0 }));
+  const out = curMenus().map(m => ({ m, want: [], n: 0, pass: 0 }));
   const byId = new Map(out.map(o => [o.m.id, o]));
-  const keys = new Set(curSides().map(x => 's:' + x.id));
+  const keys = new Set(curSides().map(x => 's:' + x.id)), order = isOrder(curPoll());
   const sideN = {};
   let people = 0;
-  for (const v of S.votes){
-    const p = v.picks || {};
+  for (const v of liveVotes()){
+    const p = v.picks || {}, nm = v.name || '이름 없음';
     let any = false;
     for (const id in p){
-      if (p[id] !== 'want') continue;
+      const n = qty(p[id]); if (!n) continue;
       const o = byId.get(id);
-      if (o){ any = true; o.want.push(v.name || '이름 없음'); }
-      else if (keys.has(id)) sideN[id] = (sideN[id] || 0) + 1;
+      if (o){ any = true; o.n += n; o.want.push(order ? nm + ' ' + n : nm); }
+      else if (keys.has(id)){ sideN[id] = (sideN[id] || 0) + n; if (order) any = true; }
     }
     if (any) people++;
   }
@@ -534,11 +569,36 @@ function saveVote(name, changes){
   q = q.then(() => db.vote(name, changes)).catch(() => toast('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요'))
     .then(() => { if (--S.vp === 0) S.optim = null; render(); });
 }
+// 주문 받기: ＋를 빠르게 여러 번 눌러도 마지막 개수로 한 번만 저장한다
+let qtyWait = null, qtyT;
+function flushQty(){
+  if (!qtyWait) return;
+  clearTimeout(qtyT); const w = qtyWait; qtyWait = null;
+  saveVote(w.name, w.changes); S.vp--;
+}
+addEventListener('pagehide', flushQty);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushQty(); });
+function setQty(id, n){
+  const p = curPoll();
+  if (!db) return toast('지금은 담을 수 없어요');
+  if (!S.name.trim()) return nudge();
+  if (p && p.closed) return toast('마감된 주문이에요');
+  n = Math.max(0, Math.min(99, n));
+  const next = { ...myPicks() }; if (n) next[id] = n; else delete next[id];
+  S.optim = next;
+  if (!qtyWait){ qtyWait = { name: S.name, changes: {} }; S.vp++; }
+  qtyWait.changes[id] = n; clearTimeout(qtyT); qtyT = setTimeout(flushQty, 450);
+  render();
+}
+const addMine = id => isOrder(curPoll()) ? setQty(id, 1) : pick(id, 'want');
+const stepper = (id, n, name) => h('div', { class: 'step' },
+  h('button', { 'aria-label': name + ' 하나 빼기', onclick: () => setQty(id, n - 1) }, '－'), h('output', { 'data-k': 'q:' + id }, String(n)),
+  h('button', { 'aria-label': name + ' 하나 더', onclick: () => setQty(id, n + 1) }, '＋'));
 function pick(id, kind){
   const p = curPoll();
   if (!db) return toast('지금은 투표할 수 없어요');
   if (!S.name.trim()) return nudge();
-  if (p && p.closed) return toast('마감된 투표예요');
+  if (p && p.closed) return toast('이미 마감됐어요');
   if (S.canWrite === false) return toast('지금은 구경만 할 수 있어요. 링크를 보내 준 분께 참여 권한을 요청해 주세요');
   const next = { ...myPicks() };
   if (next[id] === kind) delete next[id]; else next[id] = kind;
@@ -614,13 +674,17 @@ function render(){
       if (k[0] !== 't') moveKey(el, 'pop', [{ scale: .95 }, { scale: 1.03, offset: .55 }, { scale: 1 }], 380);
     }
     if (k[0] === 'f' && o.w !== el.style.width) moveKey(el, 'w', [{ width: o.now + '%' }, { width: el.style.width }], 600);
-    if ((k[0] === 'n' || k[0] === 'c') && o.text !== el.textContent) moveKey(el, 'pop', [{ scale: 1.35 }, { scale: 1 }], 420);
+    if ((k[0] === 'n' || k[0] === 'c' || k[0] === 'q') && o.text !== el.textContent) moveKey(el, 'pop', [{ scale: 1.35 }, { scale: 1 }], 420);
     if (k === 'top' && o.text !== el.textContent) moveKey(el, 'in', [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 380);
   });
   if (!switched) old.forEach((o, k) => { if (/^(m|s|b):/.test(k) && !els.has(k) && o.r.width && o.r.bottom > 0 && o.r.top < innerHeight) leave(o); });
 }
 
 /* ---------- render ---------- */
+function myList(){
+  const p = myPicks();
+  return [...curMenus().map(m => [m.name, qty(p[m.id])]), ...curSides().map(x => [x.name, qty(p['s:' + x.id])])].filter(x => x[1]).map(x => x[0] + ' ' + x[1]).join(', ');
+}
 function draw(){
   ensureSel();
   const poll = curPoll();
@@ -629,27 +693,30 @@ function draw(){
   const tabs = $('#tabs'); tabs.replaceChildren();
   [...S.polls].reverse().forEach(p => tabs.append(h('button', { 'data-k': 't:' + p.id, class: 'tab' + (p.id === S.sel ? ' on' : ''), onclick: () => selectPoll(p.id) },
     (p.emoji || '🍽️') + ' ' + p.title, p.closed ? h('i', {}, '마감') : null)));
-  if (db && S.canWrite !== false) tabs.append(h('button', { class: 'tab plus', onclick: () => openPollSheet() }, '＋ 새 투표'));
+  if (db && S.canWrite !== false) tabs.append(h('button', { class: 'tab plus', onclick: () => openPollSheet() }, '＋ 새로 만들기'));
   tabs.hidden = !tabs.childNodes.length;
 
   $('#noPoll').hidden = !!poll || !db;
   $('#pollBody').hidden = !poll;
   if (!poll){
-    $('#noPollMsg').textContent = !S.got.polls ? '불러오는 중…' : '아직 열린 투표가 없어요. 위의 ＋ 새 투표로 첫 투표를 열어 보세요.';
+    $('#noPollMsg').textContent = !S.got.polls ? '불러오는 중…' : '아직 열린 투표가 없어요. 위의 ＋ 새로 만들기로 시작해 보세요.';
     return;
   }
 
   const { list, people, sideN } = stats();
-  const closed = !!poll.closed;
+  const closed = !!poll.closed, order = isOrder(poll);
+  $('#popular').hidden = order;
+  $('#gridTitle').textContent = order ? '메뉴 담기' : '메뉴 고르기';
+  $('#resetVotes').textContent = word(poll) + ' 초기화';
   const ranked = [...list].sort((a, b) => b.want.length - a.want.length || a.pass - b.pass || a.m.ord - b.m.ord);
   $('#mcount').textContent = S.got.menus ? `${list.length}개` : '';
 
   // poll head
   const ph = $('#phead'); ph.replaceChildren();
   ph.append(
-    h('div', { class: 'ptitle' }, h('h2', {}, (poll.emoji || '🍽️') + ' ' + poll.title), h('span', { class: 'pill' + (closed ? '' : ' open') }, closed ? '마감' : '진행 중'),
+    h('div', { class: 'ptitle' }, h('h2', {}, (poll.emoji || '🍽️') + ' ' + poll.title), h('span', { class: 'pill' + (closed ? '' : ' open') }, closed ? '마감' : order ? '주문 받는 중' : '진행 중'),
       ownsPoll(poll) ? h('button', { class: 'icon', 'aria-label': '투표 관리', onclick: openPollActions }) : null),
-    poll.byName ? h('div', { class: 'by' }, poll.byName + iga(poll.byName) + ' 만든 투표') : '',
+    poll.byName ? h('div', { class: 'by' }, poll.byName + iga(poll.byName) + (order ? ' 받는 주문' : ' 만든 투표')) : '',
     poll.link && /^https?:\/\//i.test(poll.link) ? h('a', { class: 'board', href: poll.link, target: '_blank', rel: 'noopener noreferrer' }, h('span', { class: 'bi' }, '📖'), h('span', { class: 'bt' }, h('b', {}, '메뉴판 보기'), h('small', {}, shortUrl(poll.link)))) : '',
     h('div', { class: 'pacts' }, h('button', { class: 'ghost', onclick: openSummary }, '📋 주문 취합'), h('button', { class: 'ghost', onclick: copyLink }, '🔗 링크 복사')));
 
@@ -659,7 +726,13 @@ function draw(){
   let label, title, sub;
   const randL = (S.rand || []).map(id => list.find(o => o.m.id === id)).filter(Boolean);
   const randM = randL.length ? randL : null;
-  if (randM){ label = `🎲 랜덤 뽑기 결과 (${randM.length}개)`; title = randM.map(o => (o.m.emoji || '') + ' ' + o.m.name).join('  ·  '); sub = randM.length === 1 ? `${randM[0].want.length}명이 먹고 싶어해요` : '🎲를 누르면 다시 뽑아요'; }
+  if (order){
+    const cnt = list.reduce((a, o) => a + o.n, 0), sc = Object.values(sideN).reduce((a, n) => a + n, 0);
+    label = closed ? '최종 주문' : '지금까지 모인 주문';
+    title = cnt || sc ? [cnt ? `메뉴 ${cnt}개` : '', sc ? `사이드 ${sc}개` : ''].filter(Boolean).join(' · ') : '아직 주문이 없어요';
+    sub = cnt || sc ? `${people}명이 담았어요` : closed ? '주문이 마감됐어요' : list.length ? '아래에서 먹고 싶은 메뉴를 담아 주세요!' : poll.link ? '메뉴판을 보고 먹고 싶은 메뉴를 올려 주세요!' : '아래에서 먹고 싶은 메뉴를 올려 주세요!';
+  }
+  else if (randM){ label = `🎲 랜덤 뽑기 결과 (${randM.length}개)`; title = randM.map(o => (o.m.emoji || '') + ' ' + o.m.name).join('  ·  '); sub = randM.length === 1 ? `${randM[0].want.length}명이 먹고 싶어해요` : '🎲를 누르면 다시 뽑아요'; }
   else if (top && top.want.length > 0){
     const ties = ranked.filter(o => o.want.length === top.want.length && o.pass === top.pass);
     label = (closed ? '최종 ' : '현재 ') + (ties.length > 1 ? `공동 1위 ${ties.length}개` : '1위' + (closed ? '' : ' 후보'));
@@ -667,8 +740,9 @@ function draw(){
     sub = `${top.want.length}명이 먹고 싶어해요`;
   } else { label = '현재 1위 후보'; title = '아직 표가 없어요'; sub = closed ? '투표가 마감됐어요' : list.length ? '아래 메뉴 카드에서 먹고 싶은 걸 눌러 주세요!' : poll.link ? '메뉴판을 보고 먹고 싶은 메뉴를 올려 주세요!' : '아래에서 먹고 싶은 메뉴를 올려 주세요!'; }
   b.append(h('div', { 'data-k': 'top', class: 't' }, h('small', {}, label), h('b', {}, title), h('span', {}, sub),
-    randM ? h('div', {}, h('button', { class: 'back', onclick: () => { S.rand = null; render(); } }, '투표 1위 보기')) : null));
-  if (list.length) b.append(h('button', { class: 'rbtn', onclick: openRandom }, h('i', {}, '🎲'), '랜덤 뽑기'));
+    order && myList() ? h('span', { class: 'mine' }, '내 주문: ' + myList()) : null,
+    randM && !order ? h('div', {}, h('button', { class: 'back', onclick: () => { S.rand = null; render(); } }, '투표 1위 보기')) : null));
+  if (list.length && !order) b.append(h('button', { class: 'rbtn', onclick: openRandom }, h('i', {}, '🎲'), '랜덤 뽑기'));
 
   // bars
   const bars = $('#bars'); bars.replaceChildren();
@@ -683,7 +757,7 @@ function draw(){
   // grid
   const g = $('#grid'); g.replaceChildren();
   const mine = myPicks();
-  const leadId = top && top.want.length > 0 ? top.m.id : null;
+  const leadId = !order && top && top.want.length > 0 ? top.m.id : null;
   if (!S.got.menus) g.append(h('div', { class: 'empty' }, '불러오는 중…'));
   else if (!list.length) g.append(h('div', { class: 'empty', style: 'grid-column:1/-1' }, poll.link ? '메뉴판을 보고 먹고 싶은 메뉴를 올려 주세요!' : '아직 메뉴가 없어요. 첫 메뉴를 올려 보세요!'));
   const sidesAll = curSides();
@@ -700,13 +774,16 @@ function draw(){
       m.desc ? h('div', { class: 'ds' }, m.desc) : null,
       m.byName ? h('div', { class: 'byu' }, m.byName + '님이 올렸어요') : null,
       okLink ? h('a', { class: 'linkbtn', href: m.link, target: '_blank', rel: 'noopener noreferrer' }, '가게 정보 보기') : null,
-      h('div', { class: 'votes' }, h('span', { 'data-k': 'n:' + m.id, class: 'num' }, o.want.length + '명'), o.want.length ? o.want.join(', ') : '아직 없어요'),
-      h('button', { 'data-k': 'v:' + m.id, class: 'vb' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => pick(m.id, 'want') }, on ? '✅ 선택했어요' : '👍 먹고 싶어요'),
+      h('div', { class: 'votes' }, h('span', { 'data-k': 'n:' + m.id, class: 'num' }, order ? o.n + '개' : o.want.length + '명'), o.want.length ? o.want.join(', ') : '아직 없어요'),
+      order
+        ? (qty(mine[m.id]) && !closed ? stepper(m.id, qty(mine[m.id]), m.name) : h('button', { class: 'vb', onclick: () => setQty(m.id, 1) }, closed ? (qty(mine[m.id]) ? `내 주문 ${qty(mine[m.id])}개` : '마감') : '담기'))
+        : h('button', { 'data-k': 'v:' + m.id, class: 'vb' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => pick(m.id, 'want') }, on ? '✅ 선택했어요' : '👍 먹고 싶어요'),
       sides.length ? h('div', { class: 'chips' }, sides.map(sd => {
-        const sk = 's:' + sd.id, sOn = mine[sk] === 'want';
+        const sk = 's:' + sd.id, sOn = mine[sk] === 'want', n = qty(mine[sk]), tot = sideN[sk] || 0;
+        const del = closed ? null : h('button', { class: 'cx', 'aria-label': sd.name + ' 삭제', onclick: () => delSide(sd.id) }, '×');
+        if (order && n && !closed) return h('div', { 'data-k': 's:' + sd.id, class: 'sidebox' }, h('div', { class: 'sh1' }, h('span', {}, sd.name), h('span', {}, '총 ' + tot + '개')), stepper(sk, n, sd.name));
         return h('div', { 'data-k': 's:' + sd.id, class: 'chipw' },
-          h('button', { 'data-k': 'p:' + sd.id, class: 'chip' + (sOn ? ' on' : ''), 'aria-pressed': String(sOn), onclick: () => pick(sk, 'want') }, (sOn ? '✔ ' : '') + sd.name, h('i', { 'aria-label': (sideN[sk] || 0) + '명' }, String(sideN[sk] || 0))),
-          closed ? null : h('button', { class: 'cx', 'aria-label': sd.name + ' 삭제', onclick: () => delSide(sd.id) }, '×'));
+          h('button', { 'data-k': 'p:' + sd.id, class: 'chip' + (sOn ? ' on' : ''), 'aria-pressed': String(!!n), onclick: () => order ? setQty(sk, 1) : pick(sk, 'want') }, (sOn ? '✔ ' : '') + sd.name, h('i', { 'aria-label': tot + (order ? '개' : '명') }, String(tot))), del);
       })) : null,
       closed ? null : h('button', { class: 'sadd', onclick: () => openSide(m.id) }, '＋ 사이드 추가')));
   });
@@ -741,6 +818,7 @@ function openSheet(editId){
   $('#menuSheetTitle').textContent = m ? '✏️ 메뉴 수정하기' : '＋ 먹고 싶은 메뉴 올리기';
   $('#submit').textContent = m ? '저장' : '추가';
   $('#inName').value = m ? m.name : ''; $('#inDesc').value = m ? (m.desc || '') : ''; $('#inLink').value = m ? (m.link || '') : '';
+  $('#autoHint').hidden = !!m; $('#autoHint').textContent = isOrder(curPoll()) ? '올리면 내 주문에 1개가 바로 담겨요.' : '올리면 내 표도 같이 들어가요.';
   buildEmojis(); openLayer(sheetBg); setTimeout(() => $('#inName').focus(), 50);
 }
 function closeSheet(){ closeLayer(sheetBg); }
@@ -748,7 +826,7 @@ $('#cancel').onclick = closeSheet;
 sheetBg.addEventListener('click', e => { if (e.target === sheetBg) closeSheet(); });
 $('#submit').onclick = async () => {
   const poll = curPoll(); if (!poll) return;
-  if (poll.closed) return toast('마감된 투표예요');
+  if (poll.closed) return toast('이미 마감됐어요');
   const name = $('#inName').value.trim(), desc = $('#inDesc').value.trim();
   const link = normLink($('#inLink').value);
   if (link === null) return toast('인터넷 주소를 찾지 못했어요. https://로 시작하는 주소가 있는지 봐 주세요');
@@ -759,21 +837,30 @@ $('#submit').onclick = async () => {
       await db.doc('menus/' + S.editMenu).update({ emoji: S.emoji, name, desc, link });
       closeSheet(); toast('메뉴를 수정했어요');
     } else {
-      await db.collection('menus').doc().set({ pollId: poll.id, emoji: S.emoji, name, desc, ...(link ? { link } : {}), byName: S.name.trim(), ord: Date.now() });
-      $('#inName').value = ''; $('#inDesc').value = ''; $('#inLink').value = ''; closeSheet(); toast('메뉴를 올렸어요 🎉');
+      const ref = db.collection('menus').doc();
+      await ref.set({ pollId: poll.id, emoji: S.emoji, name, desc, ...(link ? { link } : {}), byName: S.name.trim(), ord: Date.now() });
+      $('#inName').value = ''; $('#inDesc').value = ''; $('#inLink').value = ''; closeSheet(); addMine(ref.id); toast(isOrder(poll) ? '메뉴를 올리고 1개 담았어요 🎉' : '메뉴를 올리고 투표했어요 🎉');
     }
   } catch(e){ toast('저장에 실패했어요. 인터넷 연결을 확인해 주세요'); }
 };
 
+function setMode(m){
+  S.newMode = m;
+  $('#modeVote').classList.toggle('on', m === 'vote'); $('#modeOrder').classList.toggle('on', m === 'order');
+  $('#modeVote').setAttribute('aria-pressed', String(m === 'vote')); $('#modeOrder').setAttribute('aria-pressed', String(m === 'order'));
+  $('#pDefaultsRow').hidden = m === 'order';
+  $('#pSubmit').textContent = m === 'order' ? '주문 받기 시작' : '투표 열기';
+}
+$('#modeVote').onclick = () => setMode('vote'); $('#modeOrder').onclick = () => setMode('order');
 function openPollSheet(editId){
   const p = editId ? S.polls.find(x => x.id === editId) : null;
   if (editId && (!p || !ownsPoll(p))) return;
   S.editPoll = p ? p.id : null;
   S.pemoji = p ? (p.emoji || '🍽️') : '🍽️';
-  $('#pollSheetTitle').textContent = p ? '투표 수정하기' : '＋ 새 투표 열기';
-  $('#pSubmit').textContent = p ? '저장' : '투표 열기';
+  $('#pollSheetTitle').textContent = p ? word(p) + ' 수정하기' : '새로 만들기';
+  $('#pModes').hidden = !!p;
   $('#pTitle').value = p ? p.title : ''; $('#pLink').value = p ? (p.link || '') : '';
-  $('#pDefaultsRow').hidden = !!p; $('#pDefaults').checked = true;
+  $('#pDefaults').checked = true; setMode('vote'); $('#pDefaultsRow').hidden = !!p; if (p) $('#pSubmit').textContent = '저장';
   buildPEmojis(); openLayer(pollBg); setTimeout(() => $('#pTitle').focus(), 50);
 }
 function closePollSheet(){ closeLayer(pollBg); }
@@ -781,23 +868,24 @@ $('#pCancel').onclick = closePollSheet;
 pollBg.addEventListener('click', e => { if (e.target === pollBg) closePollSheet(); });
 $('#pSubmit').onclick = async () => {
   const title = $('#pTitle').value.trim(), link = normLink($('#pLink').value), editing = S.editPoll;
-  if (!title) return toast('투표 이름을 적어 주세요');
+  if (!title) return toast('이름을 적어 주세요');
   if (link === null) return toast('인터넷 주소를 찾지 못했어요. https://로 시작하는 주소가 있는지 봐 주세요');
   const btn = $('#pSubmit'); if (btn.disabled) return; btn.disabled = true;
   try {
     if (editing){
       await db.doc('polls/' + editing).update({ title, emoji: S.pemoji, link });
-      closePollSheet(); toast('투표를 수정했어요');
+      closePollSheet(); toast('수정했어요');
     } else {
       const ref = db.collection('polls').doc();
-      await ref.set({ title, emoji: S.pemoji, ...(link ? { link } : {}), ord: Date.now(), closed: false, byName: S.name.trim() });
-      if ($('#pDefaults').checked){
+      const order = S.newMode === 'order';
+      await ref.set({ title, emoji: S.pemoji, ...(order ? { mode: 'order' } : {}), ...(link ? { link } : {}), ord: Date.now(), closed: false, byName: S.name.trim() });
+      if (!order && $('#pDefaults').checked){
         const t = Date.now();
         await Promise.all(DEFAULTS.map((d, i) => db.collection('menus').doc().set({ pollId: ref.id, emoji: d.emoji, name: d.name, desc: d.desc, ord: t + i })));
       }
-      closePollSheet(); selectPoll(ref.id); $('#tabs').scrollTo({ left: 0, behavior: 'smooth' }); toast('새 투표를 열었어요 🎉');
+      closePollSheet(); selectPoll(ref.id); $('#tabs').scrollTo({ left: 0, behavior: 'smooth' }); toast(order ? '주문을 받기 시작했어요 🎉' : '새 투표를 열었어요 🎉');
     }
-  } catch(e){ toast(editing ? '수정하지 못했어요. 인터넷 연결을 확인해 주세요' : '투표를 열 수 없어요. 인터넷 연결을 확인해 주세요'); }
+  } catch(e){ toast(editing ? '수정하지 못했어요. 인터넷 연결을 확인해 주세요' : '만들지 못했어요. 인터넷 연결을 확인해 주세요'); }
   finally { btn.disabled = false; }
 };
 
@@ -837,13 +925,13 @@ sideBg.addEventListener('click', e => { if (e.target === sideBg) closeLayer(side
 $('#sSubmit').onclick = async () => {
   const poll = curPoll(), name = $('#inSide').value.trim();
   if (!poll || !S.sideFor) return;
-  if (poll.closed) return toast('마감된 투표예요');
+  if (poll.closed) return toast('이미 마감됐어요');
   if (!name) return toast('사이드 이름을 적어 주세요');
   if (S.sides.some(x => x.menuId === S.sideFor && x.name.replace(/\s/g, '') === name.replace(/\s/g, ''))) return toast('이미 올라와 있어요. 이름을 눌러 선택해 주세요');
   try {
     const ref = db.collection('sides').doc();
     await ref.set({ pollId: poll.id, menuId: S.sideFor, name, byName: S.name.trim(), ord: Date.now() });
-    pick('s:' + ref.id, 'want');
+    addMine('s:' + ref.id);
     $('#inSide').value = ''; closeLayer(sideBg); toast('사이드를 올렸어요 🎉');
   } catch(e){ toast('올리지 못했어요. 인터넷 연결을 확인해 주세요'); }
 };
@@ -890,52 +978,51 @@ $('#rndGo').onclick = () => {
 };
 
 function summaryData(){
-  const menus = curMenus(), sides = curSides();
-  const mById = new Map(menus.map(m => [m.id, m])), sById = new Map(sides.map(x => ['s:' + x.id, x]));
-  const byMenu = menus.map(m => ({ m, names: [], sides: sides.filter(x => x.menuId === m.id).map(x => ({ s: x, names: [] })) }));
-  const byPerson = [];
-  for (const v of S.votes){
+  const menus = curMenus(), sides = curSides(), order = isOrder(curPoll());
+  const byMenu = menus.map(m => ({ m, n: 0, names: [], sides: sides.filter(x => x.menuId === m.id).map(x => ({ s: x, n: 0, names: [] })) }));
+  const gOf = new Map(byMenu.map(g => [g.m.id, g])), sOf = new Map(byMenu.flatMap(g => g.sides.map(x => ['s:' + x.s.id, { g, x }])));
+  const byPerson = [], sorted = [...liveVotes()].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ko'));
+  for (const v of sorted){
     const p = v.picks || {}, nm = v.name || '이름 없음', items = [];
-    for (const id in p){
-      if (p[id] !== 'want') continue;
-      if (mById.has(id)){
-        byMenu.find(x => x.m.id === id).names.push(nm);
-        const m = mById.get(id); items.push((m.emoji || '') + ' ' + m.name);
-      } else if (sById.has(id)){
-        const sd = sById.get(id), g = byMenu.find(x => x.m.id === sd.menuId), sg = g && g.sides.find(x => x.s.id === sd.id);
-        if (sg) sg.names.push(nm);
-        const pm = mById.get(sd.menuId); items.push('🥤 ' + sd.name + (pm ? ' (' + pm.name + ')' : ''));
-      }
+    const add = (t, label, n) => { t.n += n; t.names.push(order ? `${nm} ${n}` : nm); items.push(label + (order ? ` ${n}개` : '')); };
+    for (const g of byMenu){
+      const n = qty(p[g.m.id]); if (n) add(g, (g.m.emoji || '') + ' ' + g.m.name, n);
+      for (const x of g.sides){ const k = qty(p['s:' + x.s.id]); if (k) add(x, `🥤 ${x.s.name} (${g.m.name})`, k); }
     }
     if (items.length) byPerson.push({ name: nm, items });
   }
-  byPerson.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-  return { byMenu, byPerson };
+  // 주문 받기에서는 아무도 담지 않은 메뉴를 빼고 보여 준다
+  const shown = order ? byMenu.map(g => ({ ...g, sides: g.sides.filter(x => x.n) })).filter(g => g.n || g.sides.length) : byMenu;
+  const total = byMenu.reduce((a, g) => a + g.n, 0), sideTotal = byMenu.reduce((a, g) => a + g.sides.reduce((b, x) => b + x.n, 0), 0);
+  return { byMenu: shown, byPerson, order, unit: order ? '개' : '명', total, sideTotal };
 }
+const totalText = d => `메뉴 ${d.total}개` + (d.sideTotal ? ` · 사이드 ${d.sideTotal}개` : '');
 function renderSummary(){
   if (!sumBg.classList.contains('open')) return;
-  const { byMenu, byPerson } = summaryData();
+  const data = summaryData(), { byMenu, byPerson, order, unit } = data;
   $('#stMenu').className = S.sumTab === 'menu' ? 'on' : ''; $('#stPerson').className = S.sumTab === 'person' ? 'on' : '';
   const body = $('#sumBody'); body.replaceChildren();
+  if (order && byPerson.length) body.append(h('div', { class: 'sg total' }, h('h4', {}, totalText(data)), h('div', { class: 'nl' }, byPerson.length + '명이 주문했어요')));
   if (S.sumTab === 'menu'){
-    if (!byMenu.length) body.append(h('div', { class: 'empty' }, '아직 메뉴가 없어요'));
+    if (!byMenu.length) body.append(h('div', { class: 'empty' }, order ? '아직 주문이 없어요' : '아직 메뉴가 없어요'));
     byMenu.forEach(g => body.append(h('div', { class: 'sg' },
-      h('h4', {}, `${g.m.emoji || ''} ${g.m.name} · ${g.names.length}명`),
+      h('h4', {}, `${g.m.emoji || ''} ${g.m.name} · ${g.n}${unit}`),
       h('div', { class: 'nl' + (g.names.length ? '' : ' none') }, g.names.length ? g.names.join(', ') : '아직 고른 사람이 없어요'),
-      g.sides.length ? h('div', { class: 'sub' }, g.sides.map(x => h('div', {}, `🥤 ${x.s.name} · ${x.names.length}명` + (x.names.length ? ' — ' + x.names.join(', ') : '')))) : null)));
+      g.sides.length ? h('div', { class: 'sub' }, g.sides.map(x => h('div', {}, `🥤 ${x.s.name} · ${x.n}${unit}` + (x.names.length ? ' — ' + x.names.join(', ') : '')))) : null)));
   } else {
-    if (!byPerson.length) body.append(h('div', { class: 'empty' }, '아직 투표한 사람이 없어요'));
+    if (!byPerson.length) body.append(h('div', { class: 'empty' }, order ? '아직 주문한 사람이 없어요' : '아직 투표한 사람이 없어요'));
     byPerson.forEach(pp => body.append(h('div', { class: 'sg' }, h('h4', {}, pp.name), h('div', { class: 'nl' }, pp.items.map(t => h('div', {}, t))))));
   }
 }
 function summaryText(){
   const poll = curPoll(); if (!poll) return '';
-  const { byMenu, byPerson } = summaryData();
-  const lines = [`📋 ${poll.title} 주문 취합`];
+  const data = summaryData(), { byMenu, byPerson, order, unit } = data;
+  const lines = [`📋 ${poll.title} 취합`];
+  if (order) lines.push(`${totalText(data)} (${byPerson.length}명)`);
   if (S.sumTab === 'menu'){
     byMenu.forEach(g => {
-      lines.push('', `${g.m.emoji || ''} ${g.m.name} (${g.names.length}명)`, g.names.length ? g.names.join(', ') : '-');
-      g.sides.forEach(x => lines.push(`  🥤 ${x.s.name} (${x.names.length}명)` + (x.names.length ? ': ' + x.names.join(', ') : '')));
+      lines.push('', `${g.m.emoji || ''} ${g.m.name} ${order ? g.n + '개' : `(${g.n}명)`}`, g.names.length ? g.names.join(', ') : '-');
+      g.sides.forEach(x => lines.push(`  🥤 ${x.s.name} ${order ? x.n + '개' : `(${x.n}명)`}` + (x.names.length ? ': ' + x.names.join(', ') : '')));
     });
   } else {
     byPerson.forEach(pp => lines.push('', pp.name, ...pp.items.map(t => '  - ' + t)));
@@ -950,22 +1037,28 @@ $('#stPerson').onclick = () => { S.sumTab = 'person'; renderSummary(); move($('#
 $('#sumCopy').onclick = () => copyText(summaryText(), '복사했어요. 카톡에 붙여넣기 해 보세요');
 
 /* ---------- resets ---------- */
-$('#resetVotes').onclick = () => openLayer(resetBg);
+$('#resetVotes').onclick = () => {
+  const o = isOrder(curPoll()), w = word(curPoll());
+  $('#resetTitle').textContent = w + ' 초기화';
+  $('#resetMine').replaceChildren(`내 ${w}만 지우기`, h('small', {}, o ? '내가 담은 메뉴와 사이드만 비워요' : '내가 고른 메뉴와 사이드만 취소해요'));
+  $('#resetAll').replaceChildren(`모두의 ${w} 지우기`, h('small', {}, o ? '메뉴는 남기고, 모든 사람이 담은 걸 비워요' : '메뉴는 남기고, 모든 사람의 표를 지워요'));
+  openLayer(resetBg);
+};
 $('#resetAll').onclick = () => {
   closeLayer(resetBg);
   const p = curPoll(); if (!p) return;
-  askConfirm('모두의 투표를 지울까요?', `‘${p.title}’에서 모든 사람이 고른 표가 사라져요. 되돌릴 수 없어요.`, '모두 지우기', () => {
-    S.optim = null;
-    q = q.then(() => db.resetPoll(p.id)).then(() => toast('모든 투표를 초기화했어요')).catch(() => toast('초기화하지 못했어요. 인터넷 연결을 확인해 주세요'));
+  askConfirm(isOrder(p) ? '모두의 주문을 지울까요?' : '모두의 투표를 지울까요?', `‘${p.title}’에서 모든 사람이 ${isOrder(p) ? '담은 주문이' : '고른 표가'} 사라져요. 되돌릴 수 없어요.`, '모두 지우기', () => {
+    flushQty(); S.optim = null;
+    q = q.then(() => db.resetPoll(p.id)).then(() => toast('모두 초기화했어요')).catch(() => toast('초기화하지 못했어요. 인터넷 연결을 확인해 주세요'));
   });
 };
 $('#resetMine').onclick = () => {
   if (!db) return;
-  closeLayer(resetBg);
+  closeLayer(resetBg); flushQty();
   const ids = pollKeys();
   const next = { ...myPicks() }, off = {}; ids.forEach(id => { delete next[id]; off[id] = false; });
   S.optim = next; render();
-  saveVote(S.name, off); toast('내 투표를 지웠어요');
+  saveVote(S.name, off); toast(`내 ${word(curPoll())}${isOrder(curPoll()) ? '을' : '를'} 지웠어요`);
 };
 
 /* ---------- 서버 연결 ---------- */

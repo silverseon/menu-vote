@@ -31,7 +31,7 @@ function clean(col, d) {
   put('byName', (v) => str(v, 12));
   put('ord', num);
   put('pollId', (v) => str(v, 64));
-  if (col === 'polls') { put('title', (v) => str(v, 16)); put('closed', Boolean); }
+  if (col === 'polls') { put('title', (v) => str(v, 16)); put('closed', Boolean); if (d.mode === 'order') o.mode = 'order'; }
   if (col === 'menus' || col === 'polls') put('link', (v) => { const s = str(v, 500); if (s && !/^https?:\/\//i.test(s)) throw new Bad('link'); return s; });
   if (col === 'menus') {
     put('name', (v) => str(v, 20)); put('desc', (v) => str(v, 30));
@@ -87,8 +87,13 @@ async function vote(store, s, { name, changes }) {
   if (!has(s.votes, id) && Object.keys(s.votes).length >= LIMIT.votes) throw new Bad('full');
   const real = (k) => (k.startsWith('s:') ? has(s.sides, k.slice(2)) : has(s.menus, k));
   const merged = { ...(s.votes[id]?.picks || {}) };
-  for (const k of Object.keys(changes).slice(0, 1500)) { if (changes[k]) merged[k] = 'want'; else delete merged[k]; }
-  const picks = Object.fromEntries(Object.keys(merged).filter(real).map((k) => [k, 'want']));
+  // 정하기 투표는 'want', 주문 받기는 수량(1~99)으로 저장한다
+  const isOrder = (k) => s.polls[(k.startsWith('s:') ? s.sides[k.slice(2)] : s.menus[k]).pollId]?.mode === 'order';
+  for (const k of Object.keys(changes).slice(0, 1500)) {
+    const n = changes[k] === true || changes[k] === 'want' ? 1 : Math.floor(Number(changes[k])) || 0;
+    if (n > 0 && real(k)) merged[k] = isOrder(k) ? Math.min(n, 99) : 'want'; else delete merged[k];
+  }
+  const picks = Object.fromEntries(Object.entries(merged).filter(([k]) => real(k)));
   return store.setJSON(`votes/${id}`, { name: str(name, 12), picks, t: Date.now() });
 }
 
@@ -117,7 +122,7 @@ async function apply(store, s, { op, col, id, data, actor }) {
   if (op === 'update') {
     if (!has(c, id)) throw new Bad('missing');
     const next = clean(col, data || {});
-    delete next.byName; // 만든 사람은 나중에 바꿀 수 없다
+    delete next.byName; delete next.mode; // 만든 사람과 방식은 나중에 바꿀 수 없다
     return store.setJSON(key, { ...c[id], ...next });
   }
   if (op !== 'set' || has(c, id)) throw new Bad('op');
