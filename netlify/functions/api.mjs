@@ -102,10 +102,12 @@ async function resetPoll(store, s, { id }) {
   }));
 }
 
-async function apply(store, s, { op, col, id, data }) {
+async function apply(store, s, { op, col, id, data, actor }) {
   if (!COLLECTIONS.includes(col) || col === 'votes' || !ID.test(id || '') || id === '__proto__') throw new Bad('path');
   const c = s[col], key = `${col}/${id}`;
   if (op !== 'delete' && !has(c, id) && Object.keys(c).length >= LIMIT[col]) throw new Bad('full');
+  // 투표 마감, 다시 열기, 삭제는 만든 사람(닉네임이 완전히 같은 사람)만. 만든 사람 기록이 없는 투표는 누구나 할 수 있다
+  if (col === 'polls' && op !== 'set' && has(c, id) && c[id].byName && personId(c[id].byName) !== personId(actor)) throw new Bad('owner');
   if (op === 'delete') {
     const menus = col === 'polls' ? Object.keys(s.menus).filter((m) => s.menus[m].pollId === id) : col === 'menus' ? [id] : [];
     const sides = Object.keys(s.sides).filter((x) => menus.includes(s.sides[x].menuId));
@@ -114,7 +116,9 @@ async function apply(store, s, { op, col, id, data }) {
   }
   if (op === 'update') {
     if (!has(c, id)) throw new Bad('missing');
-    return store.setJSON(key, { ...c[id], ...clean(col, data || {}) });
+    const next = clean(col, data || {});
+    delete next.byName; // 만든 사람은 나중에 바꿀 수 없다
+    return store.setJSON(key, { ...c[id], ...next });
   }
   if (op !== 'set' || has(c, id)) throw new Bad('op');
   const v = clean(col, data || {});

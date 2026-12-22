@@ -464,21 +464,23 @@ function askConfirm(title, msg, okText, onOk){
 $('#cfNo').onclick = () => { cfOk = null; closeLayer(cfBg); };
 cfBg.addEventListener('click', e => { if (e.target === cfBg){ cfOk = null; closeLayer(cfBg); } });
 $('#cfYes').onclick = () => { const f = cfOk; cfOk = null; closeLayer(cfBg); if (f) f(); };
+// 만든 사람과 닉네임이 똑같을 때만 마감, 다시 열기, 삭제를 할 수 있다 (서버에서도 확인한다)
+const ownsPoll = p => !p.byName || sameName(p.byName, S.name);
 function toggleClosed(){
-  const p = curPoll(); if (!p) return;
+  const p = curPoll(); if (!p || !ownsPoll(p)) return;
   const go = () => db.doc('polls/' + p.id).update({ closed: !p.closed }).then(() => { if (!p.closed) toast('투표를 마감했어요 🏁'); }).catch(() => toast('변경할 수 없어요'));
   if (p.closed) return go();
   askConfirm('투표를 마감할까요?', '마감하면 더 이상 투표하거나 메뉴를 올릴 수 없어요. 마감한 뒤에도 ‘다시 열기’로 되돌릴 수 있어요.', '마감하기', go);
 }
 function delPoll(){
-  const p = curPoll(); if (!p) return;
+  const p = curPoll(); if (!p || !ownsPoll(p)) return;
   askConfirm('투표를 삭제할까요?', `‘${p.title}’의 메뉴와 투표가 모두 사라져요. 되돌릴 수 없어요.`, '삭제하기', () => {
     db.doc('polls/' + p.id).delete().then(() => { S.sel = null; render(); toast('투표를 삭제했어요'); }).catch(() => toast('삭제할 수 없어요'));
   });
 }
 const pactBg = $('#pactBg'), resetBg = $('#resetBg');
 function openPollActions(){
-  const p = curPoll(); if (!p) return;
+  const p = curPoll(); if (!p || !ownsPoll(p)) return;
   $('#pactTitle').textContent = (p.emoji || '🍽️') + ' ' + p.title;
   $('#pactClose').replaceChildren(p.closed ? '투표 다시 열기' : '투표 마감하기', h('small', {}, p.closed ? '다시 투표하고 메뉴를 올릴 수 있어요' : '더 이상 투표할 수 없게 멈춰요'));
   openLayer(pactBg);
@@ -635,7 +637,7 @@ function draw(){
   const ph = $('#phead'); ph.replaceChildren();
   ph.append(
     h('div', { class: 'ptitle' }, h('h2', {}, (poll.emoji || '🍽️') + ' ' + poll.title), h('span', { class: 'pill' + (closed ? '' : ' open') }, closed ? '마감' : '진행 중'),
-      h('button', { class: 'icon', 'aria-label': '투표 관리', onclick: openPollActions })),
+      ownsPoll(poll) ? h('button', { class: 'icon', 'aria-label': '투표 관리', onclick: openPollActions }) : null),
     poll.byName ? h('div', { class: 'by' }, poll.byName + iga(poll.byName) + ' 만든 투표') : '',
     h('div', { class: 'pacts' }, h('button', { class: 'ghost', onclick: openSummary }, '📋 주문 취합'), h('button', { class: 'ghost', onclick: copyLink }, '🔗 링크 복사')));
 
@@ -968,7 +970,7 @@ const API = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
   const send = body => {
     wseq++;
-    const run = writes.then(() => call('/api', { method: 'POST', body: JSON.stringify(body) })).then(r => { wseq++; take(r); });
+    const run = writes.then(() => call('/api', { method: 'POST', body: JSON.stringify({ actor: S.name, ...body }) })).then(r => { wseq++; take(r); });
     writes = run.catch(() => {}); return run;
   };
   const doc = (col, id) => ({ id, set: data => send({ op: 'set', col, id, data }), update: data => send({ op: 'update', col, id, data }), delete: () => send({ op: 'delete', col, id }) });
