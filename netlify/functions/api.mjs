@@ -9,10 +9,10 @@ const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const SEED = {
   polls: { p1: { title: '저녁 식사', emoji: '🍽️', ord: 1, closed: false } },
   menus: {
-    n01: { pollId: 'p1', emoji: '🍕', name: '피자', desc: '', by: '', ord: 1 },
-    n02: { pollId: 'p1', emoji: '🍗', name: '치킨', desc: '', by: '', ord: 2 },
-    n03: { pollId: 'p1', emoji: '🍖', name: '족발+막국수', desc: '', by: '', ord: 3 },
-    n04: { pollId: 'p1', emoji: '🍢', name: '떡볶이', desc: '', by: '', ord: 4 },
+    n01: { pollId: 'p1', emoji: '🍕', name: '피자', desc: '', ord: 1 },
+    n02: { pollId: 'p1', emoji: '🍗', name: '치킨', desc: '', ord: 2 },
+    n03: { pollId: 'p1', emoji: '🍖', name: '족발+막국수', desc: '', ord: 3 },
+    n04: { pollId: 'p1', emoji: '🍢', name: '떡볶이', desc: '', ord: 4 },
   },
 };
 
@@ -74,20 +74,28 @@ async function load(store) {
   return { rev: h.digest('hex').slice(0, 20), state };
 }
 
-async function apply(store, s, { op, col, id, data }, me) {
-  if (!COLLECTIONS.includes(col) || !ID.test(id || '') || id === '__proto__') throw new Bad('path');
+// 이름이 같으면 기기나 브라우저가 달라도 같은 사람이다 (띄어쓰기와 영문 대소문자는 무시)
+const personId = (name) => {
+  const n = String(name ?? '').normalize('NFC').replace(/\s+/g, '').toLowerCase();
+  return n ? createHash('sha256').update(n).digest('hex').slice(0, 24) : null;
+};
+
+// 바뀐 선택만 받아서 합친다. 같은 사람이 두 기기에서 눌러도 다른 기기의 선택이 지워지지 않는다.
+async function vote(store, s, { name, changes }) {
+  const id = personId(name);
+  if (!id || !changes || typeof changes !== 'object') throw new Bad('vote');
+  if (!has(s.votes, id) && Object.keys(s.votes).length >= LIMIT.votes) throw new Bad('full');
+  const real = (k) => (k.startsWith('s:') ? has(s.sides, k.slice(2)) : has(s.menus, k));
+  const merged = { ...(s.votes[id]?.picks || {}) };
+  for (const k of Object.keys(changes).slice(0, 1500)) { if (changes[k]) merged[k] = 'want'; else delete merged[k]; }
+  const picks = Object.fromEntries(Object.keys(merged).filter(real).map((k) => [k, 'want']));
+  return store.setJSON(`votes/${id}`, { name: str(name, 12), picks, t: Date.now() });
+}
+
+async function apply(store, s, { op, col, id, data }) {
+  if (!COLLECTIONS.includes(col) || col === 'votes' || !ID.test(id || '') || id === '__proto__') throw new Bad('path');
   const c = s[col], key = `${col}/${id}`;
   if (op !== 'delete' && !has(c, id) && Object.keys(c).length >= LIMIT[col]) throw new Bad('full');
-  if (col === 'votes') {
-    // 투표는 본인 것만 바꿀 수 있다
-    if (op !== 'set' || !me || id !== me) throw new Bad('vote');
-    const picks = {};
-    for (const k of Object.keys(data?.picks || {}).slice(0, 1500)) {
-      const real = k.startsWith('s:') ? has(s.sides, k.slice(2)) : has(s.menus, k);
-      if (real && data.picks[k] === 'want') picks[k] = 'want';
-    }
-    return store.setJSON(key, { name: str(data?.name, 12), picks, t: Date.now() });
-  }
   if (op === 'delete') {
     const menus = col === 'polls' ? Object.keys(s.menus).filter((m) => s.menus[m].pollId === id) : col === 'menus' ? [id] : [];
     const sides = Object.keys(s.sides).filter((x) => menus.includes(s.sides[x].menuId));
@@ -102,26 +110,24 @@ async function apply(store, s, { op, col, id, data }, me) {
   const v = clean(col, data || {});
   if (col !== 'polls' && !has(s.polls, v.pollId)) throw new Bad('poll');
   if (col === 'sides' && !has(s.menus, v.menuId)) throw new Bad('menu');
-  return store.setJSON(key, { ...v, by: me || '' });
+  return store.setJSON(key, v);
 }
 
 export default async (req) => {
   const store = getStore({ name: 'menu-vote', consistency: 'strong' });
-  const secret = req.headers.get('x-voter') || '';
-  // 기기별 비밀값은 저장하지 않고, 되돌릴 수 없는 id로만 쓴다
-  const me = secret.length >= 16 ? createHash('sha256').update(secret).digest('hex').slice(0, 24) : null;
   try {
     if (req.method === 'GET') {
       const { rev, state } = await load(store);
       if (new URL(req.url).searchParams.get('rev') === rev) return json({ same: true });
-      return json({ me, rev, state });
+      return json({ rev, state });
     }
     if (req.method !== 'POST') return json({ error: 'method' }, 405);
     const text = await req.text();
     if (text.length > 100000) return json({ error: 'size' }, 413);
     let body; try { body = JSON.parse(text); } catch { return json({ error: 'json' }, 400); }
-    await apply(store, (await load(store)).state, body || {}, me);
-    return json({ me, ...(await load(store)) });
+    const { state } = await load(store);
+    if (body?.op === 'vote') await vote(store, state, body); else await apply(store, state, body || {});
+    return json(await load(store));
   } catch (e) {
     if (e instanceof Bad) return json({ error: e.message }, 400);
     console.error(e);

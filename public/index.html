@@ -179,7 +179,7 @@ h1{font-size:26px;margin:4px 0 2px;letter-spacing:-.5px}
     <input id="nick" maxlength="12" placeholder="실명을 입력해 주세요" autocomplete="off">
     <button class="bigbtn" id="nickGo">시작하기</button>
   </div>
-  <p class="hint">닉네임은 이 브라우저에 저장돼서, 다음부터는 바로 투표 화면으로 들어가요.</p>
+  <p class="hint">한 번 적으면 다음부터는 바로 투표 화면으로 들어가요. 다른 휴대폰에서도 같은 이름을 적으면 내 투표가 그대로 보여요.</p>
 </div>
 
 <div class="wrap" id="main" hidden>
@@ -329,13 +329,21 @@ function showView(){
   $('#meName').textContent = S.name;
   if (!has) setTimeout(() => $('#nick').focus(), 50);
 }
+// 이름이 같으면 어느 휴대폰에서 들어와도 같은 사람 (띄어쓰기, 영문 대소문자는 무시)
+const normName = n => (n || '').normalize('NFC').replace(/\s+/g, '').toLowerCase();
+const sameName = (a, b) => normName(a) === normName(b);
+const voteOf = name => S.votes.find(v => sameName(v.name, name));
 function saveNick(){
   const v = $('#nick').value.trim().slice(0, 12);
   if (!v){ const i = $('#nick'); i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake'); i.focus(); return; }
-  S.name = v;
+  const prev = S.name; S.name = v;
   try { localStorage.setItem('dv_name', v); } catch(e){}
-  const mineV = S.votes.find(x => x.id === S.uid);
-  if (db && mineV && mineV.name !== v) saveVote({ name: v, picks: { ...myPicks() } });
+  S.optim = null;
+  const old = prev && !sameName(prev, v) ? voteOf(prev) : null, has = x => !!x && Object.keys(x.picks || {}).length > 0;
+  if (db && has(old) && !has(voteOf(v))){
+    const keys = Object.keys(old.picks), all = on => Object.fromEntries(keys.map(k => [k, on]));
+    askConfirm('고른 메뉴도 옮길까요?', `‘${prev}’ 이름으로 고른 메뉴를 ‘${v}’ 이름으로 옮겨요. 다른 분이 이 휴대폰을 쓰는 거라면 취소를 눌러 주세요.`, '옮기기', () => { saveVote(v, all(true)); saveVote(prev, all(false)); });
+  }
   showView(); render(); window.scrollTo(0, 0);
 }
 $('#nickGo').onclick = saveNick;
@@ -403,7 +411,7 @@ function delPoll(){
 /* ---------- votes ---------- */
 function myPicks(){
   if (S.optim) return S.optim;
-  const v = S.votes.find(v => v.id === S.uid);
+  const v = voteOf(S.name);
   return (v && v.picks) || {};
 }
 function stats(){
@@ -426,22 +434,21 @@ function stats(){
   }
   return { list: out, people, sideN };
 }
-function saveVote(body){
+function saveVote(name, changes){
   S.vp++;
-  q = q.then(() => db.doc('votes/' + S.uid).set(body)).catch(() => toast('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요'))
+  q = q.then(() => db.vote(name, changes)).catch(() => toast('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요'))
     .then(() => { if (--S.vp === 0) S.optim = null; render(); });
 }
 function pick(id, kind){
   const p = curPoll();
-  if (!db || !S.uid) return toast('지금은 투표할 수 없어요');
+  if (!db) return toast('지금은 투표할 수 없어요');
   if (!S.name.trim()) return nudge();
   if (p && p.closed) return toast('마감된 투표예요');
   if (S.canWrite === false) return toast('지금은 구경만 할 수 있어요. 링크를 보내 준 분께 참여 권한을 요청해 주세요');
   const next = { ...myPicks() };
   if (next[id] === kind) delete next[id]; else next[id] = kind;
   S.optim = next; render();
-  const body = { name: S.name.trim().slice(0, 12), picks: next, t: Date.now() };
-  saveVote(body);
+  saveVote(S.name, { [id]: !!next[id] });
 }
 
 /* ---------- render ---------- */
@@ -592,7 +599,7 @@ $('#submit').onclick = async () => {
       await db.doc('menus/' + S.editMenu).update({ emoji: S.emoji, name, desc, link });
       closeSheet(); toast('메뉴를 수정했어요');
     } else {
-      await db.collection('menus').doc().set({ pollId: poll.id, emoji: S.emoji, name, desc, ...(link ? { link } : {}), by: S.uid || '', byName: S.name.trim(), ord: Date.now() });
+      await db.collection('menus').doc().set({ pollId: poll.id, emoji: S.emoji, name, desc, ...(link ? { link } : {}), byName: S.name.trim(), ord: Date.now() });
       $('#inName').value = ''; $('#inDesc').value = ''; $('#inLink').value = ''; closeSheet(); toast('메뉴를 올렸어요 🎉');
     }
   } catch(e){ toast('저장에 실패했어요. 인터넷 연결을 확인해 주세요'); }
@@ -610,7 +617,7 @@ $('#pSubmit').onclick = async () => {
   const withDefaults = $('#pDefaults').checked;
   try {
     const ref = db.collection('polls').doc();
-    await ref.set({ title, emoji: S.pemoji, ord: Date.now(), closed: false, by: S.uid || '', byName: S.name.trim() });
+    await ref.set({ title, emoji: S.pemoji, ord: Date.now(), closed: false, byName: S.name.trim() });
     if (withDefaults){
       const t = Date.now();
       await Promise.all(DEFAULTS.map((d, i) => db.collection('menus').doc().set({ pollId: ref.id, emoji: d.emoji, name: d.name, desc: d.desc, by: '', ord: t + i })));
@@ -645,7 +652,7 @@ $('#sSubmit').onclick = async () => {
   if (S.sides.some(x => x.menuId === S.sideFor && x.name.replace(/\s/g, '') === name.replace(/\s/g, ''))) return toast('이미 올라와 있어요. 이름을 눌러 선택해 주세요');
   try {
     const ref = db.collection('sides').doc();
-    await ref.set({ pollId: poll.id, menuId: S.sideFor, name, by: S.uid || '', byName: S.name.trim(), ord: Date.now() });
+    await ref.set({ pollId: poll.id, menuId: S.sideFor, name, byName: S.name.trim(), ord: Date.now() });
     pick('s:' + ref.id, 'want');
     $('#inSide').value = ''; sideBg.classList.remove('open'); toast('사이드를 올렸어요 🎉');
   } catch(e){ toast('올리지 못했어요. 인터넷 연결을 확인해 주세요'); }
@@ -757,32 +764,29 @@ $('#sumCopy').onclick = () => copyText(summaryText(), '복사했어요. 카톡�
 
 /* ---------- resets ---------- */
 $('#resetMine').onclick = () => {
-  if (!db || !S.uid) return;
+  if (!db) return;
   const ids = pollKeys();
-  const next = { ...myPicks() }; ids.forEach(id => delete next[id]);
+  const next = { ...myPicks() }, off = {}; ids.forEach(id => { delete next[id]; off[id] = false; });
   S.optim = next; render();
-  saveVote({ name: S.name.trim().slice(0, 12), picks: next });
+  saveVote(S.name, off);
 };
 
 /* ---------- 서버 연결 ---------- */
 const API = (() => {
-  let secret = '';
   const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(20)), b => b.toString(16).padStart(2, '0')).join('');
-  try { secret = localStorage.getItem('dv_key') || ''; } catch(e){}
-  if (!secret){ secret = rnd(); try { localStorage.setItem('dv_key', secret); } catch(e){} }
   const subs = []; let state = null, rev = '', wseq = 0, writes = Promise.resolve(), timer = null, fails = 0;
-  const api = { onMe: null };
+  const api = {};
   const docsOf = col => Object.entries(state[col]).map(([id, d]) => ({ id, data: () => d })).sort((a, b) => (a.data().ord || 0) - (b.data().ord || 0));
   const emit = s => s.next({ docs: docsOf(s.col), metadata: { fromCache: false } });
   function take(r){
     if (!r.state || r.rev === rev) return;
-    state = r.state; rev = r.rev; if (r.me && api.onMe) api.onMe(r.me);
+    state = r.state; rev = r.rev;
     subs.forEach(emit);
   }
   async function call(url, opt){
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
     try {
-      const res = await fetch(url, { ...opt, headers: { 'x-voter': secret, 'content-type': 'application/json' }, cache: 'no-store', signal: ctl.signal });
+      const res = await fetch(url, { ...opt, headers: { 'content-type': 'application/json' }, cache: 'no-store', signal: ctl.signal });
       if (!res.ok) throw new Error('http ' + res.status);
       return await res.json();
     } finally { clearTimeout(t); }
@@ -804,6 +808,7 @@ const API = (() => {
   const doc = (col, id) => ({ id, set: data => send({ op: 'set', col, id, data }), update: data => send({ op: 'update', col, id, data }), delete: () => send({ op: 'delete', col, id }) });
   api.doc = path => { const [c, id] = path.split('/'); return doc(c, id); };
   api.collection = col => ({ doc: () => doc(col, rnd().slice(0, 20)), orderBy(){ return this; }, onSnapshot(next){ const s = { col, next }; subs.push(s); if (state) emit(s); } });
+  api.vote = (name, changes) => send({ op: 'vote', name: name.trim().slice(0, 12), changes });
   api.start = poll;
   return api;
 })();
@@ -812,7 +817,6 @@ const API = (() => {
 (async () => {
   render();
   db = API; S.canWrite = true;
-  API.onMe = id => { S.uid = id; };
   const slow = setTimeout(() => { if (!S.got.polls) showNotice('데이터를 아직 불러오지 못했어요. 네트워크를 확인해 주세요.'); }, 10000);
   db.collection('polls').orderBy('ord').onSnapshot(snap => {
     S.polls = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -831,7 +835,6 @@ const API = (() => {
   db.collection('votes').onSnapshot(snap => {
     S.votes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     if (!S.vp) S.optim = null;
-    if (!S.name && !$('#nick').value) { const v = S.votes.find(v => v.id === S.uid); if (v && v.name) $('#nick').value = v.name; }
     render();
   }, () => {});
   API.start();
