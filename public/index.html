@@ -87,7 +87,7 @@ b{font-family:var(--point);font-weight:400}
 .tab.on{background:var(--main);border-color:var(--main);color:var(--main-ink)}
 .tab i{font:400 14px var(--body);opacity:.75}
 .tab.plus{border-style:dashed;border-color:var(--bar);background:none;color:var(--main)}
-@media (prefers-color-scheme:dark){.tab.plus,.sadd,.linkbtn,.bar .ct,.add b,.num{color:#a9bbff!important}.hero,.brand img{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)}}
+@media (prefers-color-scheme:dark){.qrow output:not(.zero),.tab.plus,.sadd,.linkbtn,.bar .ct,.add b,.num{color:#a9bbff!important}.hero,.brand img{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)}}
 .ptitle{display:flex;align-items:center;gap:10px}
 .ptitle h2{font-size:26px;min-width:0}
 .pill{flex:none;font-size:14px;font-family:var(--point);border-radius:999px;padding:5px 11px;background:var(--soft);color:var(--sub)}
@@ -157,13 +157,16 @@ b{font-family:var(--point);font-weight:400}
 .foot .ghost{padding:14px 28px}
 
 /* 주문 받기: 수량 */
-.step{margin-top:auto;display:flex;align-items:center;justify-content:space-between;background:var(--main);color:var(--main-ink);border-radius:14px;padding:4px}
-.step button{flex:none;width:42px;height:42px;border:0;border-radius:11px;background:rgba(255,255,255,.18);color:inherit;font-size:24px;line-height:1;padding:0}
-.step output{font-family:var(--point);font-size:20px;min-width:28px;text-align:center}
-.sidebox{border:1.5px solid var(--main);border-radius:14px;padding:10px 6px 6px}
-.sidebox .sh1{display:flex;justify-content:space-between;gap:6px;font-size:15px;line-height:1.35;padding:0 6px 8px}
-.sidebox .step button{width:38px;height:36px}
-.sidebox .step output{font-size:18px}
+.qrow{background:var(--bg);border-radius:20px;padding:18px;margin-bottom:12px}
+.qrow .qh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
+.qrow .qn{font-family:var(--point);font-size:19px;min-width:0}
+.qrow output{flex:none;font-family:var(--point);font-size:26px;color:var(--main)}
+.qrow output.zero{color:var(--sub);font-size:19px}
+.qb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qb button{border:0;border-radius:15px;padding:16px 8px;font-size:18px;background:var(--main);color:var(--main-ink)}
+.qb .minus{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.qb button:disabled{opacity:.4;cursor:default}
+.qsub{font-family:var(--point);font-size:17px;color:var(--sub);margin:22px 0 12px}
 .mine{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.25)}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 20px}
 .mode{border:2px solid var(--line);background:none;border-radius:18px;padding:16px 14px;text-align:left;font-size:18px}
@@ -243,7 +246,7 @@ b{font-family:var(--point);font-weight:400}
     <summary>📖 이렇게 쓰세요</summary>
     <ol>
       <li>먹고 싶은 메뉴의 <b>👍 먹고 싶어요</b>를 눌러요. 한 번 더 누르면 취소돼요.</li>
-      <li><b>주문 받기</b>에서는 <b>담기</b>를 누르고 <b>－ ＋</b>로 개수를 맞춰요.</li>
+      <li><b>주문 받기</b>에서는 <b>담기</b>를 누르고 <b>1개 추가, 1개 빼기</b>로 개수를 맞춘 다음 <b>완료</b>를 눌러요.</li>
       <li>사이드도 먹고 싶으면 <b>＋ 사이드 추가</b>를 누르거나, 이미 올라온 사이드 이름을 눌러요.</li>
       <li><b>가게 정보 보기</b>가 있으면 눌러서 메뉴판을 볼 수 있어요.</li>
       <li>메뉴를 고치거나 지우려면 카드 오른쪽 위의 <b>점 세 개</b>를 눌러요.</li>
@@ -326,6 +329,15 @@ b{font-family:var(--point);font-weight:400}
       <button class="opt danger" id="resetAll"></button>
     </div>
     <div class="srow"><button id="resetCancel">닫기</button></div>
+  </div>
+</div>
+
+<div class="sheet-bg" id="qtyBg">
+  <div class="sheet" role="dialog" aria-labelledby="qtyTitle">
+    <h3 id="qtyTitle"></h3>
+    <p class="sh">내가 먹을 개수만 정하면 돼요. 누르면 바로 저장돼요.</p>
+    <div id="qtyRows"></div>
+    <div class="srow"><button class="go" id="qtyDone">완료</button></div>
   </div>
 </div>
 
@@ -591,9 +603,39 @@ function setQty(id, n){
   render();
 }
 const addMine = id => isOrder(curPoll()) ? setQty(id, 1) : pick(id, 'want');
-const stepper = (id, n, name) => h('div', { class: 'step' },
-  h('button', { 'aria-label': name + ' 하나 빼기', onclick: () => setQty(id, n - 1) }, '－'), h('output', { 'data-k': 'q:' + id }, String(n)),
-  h('button', { 'aria-label': name + ' 하나 더', onclick: () => setQty(id, n + 1) }, '＋'));
+// 수량 창: 메뉴와 그 사이드의 '내 개수'를 1개씩 더하고 뺀다
+const qtyBg = $('#qtyBg'); let qtyMenu = null, qtySig = '';
+function openQty(menuId){
+  if (!S.name.trim()) return nudge();
+  if (curPoll().closed) return toast('이미 마감됐어요');
+  qtyMenu = menuId; qtySig = ''; renderQty(true); openLayer(qtyBg);
+}
+function renderQty(force){
+  if (!force && !qtyBg.classList.contains('open')) return;
+  const m = S.menus.find(x => x.id === qtyMenu), p = curPoll();
+  if (!m || !p || p.closed || m.pollId !== p.id){ closeLayer(qtyBg); return; }
+  const rows = [[m.id, m.name], ...curSides().filter(x => x.menuId === m.id).map(x => ['s:' + x.id, x.name])];
+  const sig = JSON.stringify(rows), box = $('#qtyRows');
+  $('#qtyTitle').textContent = (m.emoji || '') + ' ' + m.name;
+  if (sig !== qtySig){ // 누르는 도중 버튼이 바뀌지 않게, 구성이 달라졌을 때만 새로 그린다
+    qtySig = sig; box.replaceChildren();
+    rows.forEach(([id, name], i) => {
+      if (i === 1) box.append(h('div', { class: 'qsub' }, '사이드'));
+      box.append(h('div', { class: 'qrow', 'data-q': id }, h('div', { class: 'qh' }, h('span', { class: 'qn' }, i ? name : '내 주문'), h('output', {})),
+        h('div', { class: 'qb' },
+          h('button', { class: 'minus', 'aria-label': name + ' 1개 빼기', onclick: () => setQty(id, qty(myPicks()[id]) - 1) }, '1개 빼기'),
+          h('button', { class: 'plus', 'aria-label': name + ' 1개 추가', onclick: () => setQty(id, qty(myPicks()[id]) + 1) }, '1개 추가'))));
+    });
+  }
+  const mine = myPicks();
+  box.querySelectorAll('[data-q]').forEach(r => {
+    const n = qty(mine[r.dataset.q]), o = r.querySelector('output'), t = n ? n + '개' : '없음';
+    if (o.textContent && o.textContent !== t) move(o, [{ scale: 1.3 }, { scale: 1 }], 300);
+    o.textContent = t; o.className = n ? '' : 'zero'; r.querySelector('.minus').disabled = !n;
+  });
+}
+$('#qtyDone').onclick = () => { flushQty(); closeLayer(qtyBg); };
+qtyBg.addEventListener('click', e => { if (e.target === qtyBg){ flushQty(); closeLayer(qtyBg); } });
 function pick(id, kind){
   const p = curPoll();
   if (!db) return toast('지금은 투표할 수 없어요');
@@ -674,7 +716,7 @@ function render(){
       if (k[0] !== 't') moveKey(el, 'pop', [{ scale: .95 }, { scale: 1.03, offset: .55 }, { scale: 1 }], 380);
     }
     if (k[0] === 'f' && o.w !== el.style.width) moveKey(el, 'w', [{ width: o.now + '%' }, { width: el.style.width }], 600);
-    if ((k[0] === 'n' || k[0] === 'c' || k[0] === 'q') && o.text !== el.textContent) moveKey(el, 'pop', [{ scale: 1.35 }, { scale: 1 }], 420);
+    if ((k[0] === 'n' || k[0] === 'c') && o.text !== el.textContent) moveKey(el, 'pop', [{ scale: 1.35 }, { scale: 1 }], 420);
     if (k === 'top' && o.text !== el.textContent) moveKey(el, 'in', [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 380);
   });
   if (!switched) old.forEach((o, k) => { if (/^(m|s|b):/.test(k) && !els.has(k) && o.r.width && o.r.bottom > 0 && o.r.top < innerHeight) leave(o); });
@@ -776,20 +818,19 @@ function draw(){
       okLink ? h('a', { class: 'linkbtn', href: m.link, target: '_blank', rel: 'noopener noreferrer' }, '가게 정보 보기') : null,
       h('div', { class: 'votes' }, h('span', { 'data-k': 'n:' + m.id, class: 'num' }, order ? o.n + '개' : o.want.length + '명'), o.want.length ? o.want.join(', ') : '아직 없어요'),
       order
-        ? (qty(mine[m.id]) && !closed ? stepper(m.id, qty(mine[m.id]), m.name) : h('button', { class: 'vb', onclick: () => setQty(m.id, 1) }, closed ? (qty(mine[m.id]) ? `내 주문 ${qty(mine[m.id])}개` : '마감') : '담기'))
+        ? h('button', { 'data-k': 'v:' + m.id, class: 'vb' + (qty(mine[m.id]) ? ' on' : ''), onclick: () => openQty(m.id) }, qty(mine[m.id]) ? `내 주문 ${qty(mine[m.id])}개` : closed ? '마감' : '담기')
         : h('button', { 'data-k': 'v:' + m.id, class: 'vb' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => pick(m.id, 'want') }, on ? '✅ 선택했어요' : '👍 먹고 싶어요'),
       sides.length ? h('div', { class: 'chips' }, sides.map(sd => {
         const sk = 's:' + sd.id, sOn = mine[sk] === 'want', n = qty(mine[sk]), tot = sideN[sk] || 0;
         const del = closed ? null : h('button', { class: 'cx', 'aria-label': sd.name + ' 삭제', onclick: () => delSide(sd.id) }, '×');
-        if (order && n && !closed) return h('div', { 'data-k': 's:' + sd.id, class: 'sidebox' }, h('div', { class: 'sh1' }, h('span', {}, sd.name), h('span', {}, '총 ' + tot + '개')), stepper(sk, n, sd.name));
         return h('div', { 'data-k': 's:' + sd.id, class: 'chipw' },
-          h('button', { 'data-k': 'p:' + sd.id, class: 'chip' + (sOn ? ' on' : ''), 'aria-pressed': String(!!n), onclick: () => order ? setQty(sk, 1) : pick(sk, 'want') }, (sOn ? '✔ ' : '') + sd.name, h('i', { 'aria-label': tot + (order ? '개' : '명') }, String(tot))), del);
+          h('button', { 'data-k': 'p:' + sd.id, class: 'chip' + (sOn || order && n ? ' on' : ''), 'aria-pressed': String(!!n), onclick: () => order ? openQty(m.id) : pick(sk, 'want') }, (sOn || order && n ? '✔ ' : '') + sd.name, h('i', { 'aria-label': tot + (order ? '개' : '명') }, String(tot))), del);
       })) : null,
       closed ? null : h('button', { class: 'sadd', onclick: () => openSide(m.id) }, '＋ 사이드 추가')));
   });
   if (S.got.menus && !closed) g.append(h('button', { 'data-k': 'add', class: 'add', onclick: () => openSheet() }, h('b', {}, '＋'), '메뉴 더 올리기'));
 
-  renderSummary();
+  renderSummary(); renderQty();
 }
 
 function delMenu(id){
