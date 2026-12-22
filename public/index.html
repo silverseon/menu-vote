@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘 뭐 먹을까?</title>
 <meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/character.png">
+<link rel="apple-touch-icon" href="/character.png">
 <meta property="og:title" content="오늘 뭐 먹을까?">
 <meta property="og:description" content="이름만 적고 먹고 싶은 메뉴를 골라 주세요!">
 <script>
@@ -181,12 +183,16 @@ button,.linkbtn{transition:transform .18s ease,background-color .2s ease,border-
 .guide::details-content{height:0;overflow:clip;transition:height .35s cubic-bezier(.22,.8,.3,1),content-visibility .35s allow-discrete}
 .guide[open]::details-content{height:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::details-content{animation-duration:.01ms!important;transition-duration:.01ms!important;transition-delay:0s!important}}
+.intro .hero{width:128px;height:128px;margin:0 0 6px -4px}
+.brand{display:flex;align-items:center;gap:8px;word-break:keep-all;margin-bottom:10px}
+.brand img{flex:none}
+@media (prefers-color-scheme:dark){.hero,.brand img{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)}}
 </style>
 </head>
 <body>
 
 <div class="wrap intro" id="intro" hidden>
-  <div class="hero">🥡</div>
+  <img class="hero" src="/character.png" alt="" width="128" height="128">
   <h1>오늘 뭐 먹을까?</h1>
   <p class="lead">함께 메뉴를 골라요.<br>이름 입력 후 시작하기를 눌러주세요!</p>
   <div class="panel">
@@ -198,7 +204,7 @@ button,.linkbtn{transition:transform .18s ease,background-color .2s ease,border-
 
 <div class="wrap" id="main" hidden>
   <div class="row">
-    <h1>🥡 오늘 뭐 먹을까?</h1>
+    <h1 class="brand"><img src="/character.png" alt="" width="44" height="44">오늘 뭐 먹을까?</h1>
     <span class="live"><i></i><span id="count">연결 중…</span></span>
   </div>
 
