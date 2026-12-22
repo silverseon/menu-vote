@@ -32,9 +32,9 @@ function clean(col, d) {
   put('ord', num);
   put('pollId', (v) => str(v, 64));
   if (col === 'polls') { put('title', (v) => str(v, 16)); put('closed', Boolean); }
+  if (col === 'menus' || col === 'polls') put('link', (v) => { const s = str(v, 500); if (s && !/^https?:\/\//i.test(s)) throw new Bad('link'); return s; });
   if (col === 'menus') {
     put('name', (v) => str(v, 20)); put('desc', (v) => str(v, 30));
-    put('link', (v) => { const s = str(v, 500); if (s && !/^https?:\/\//i.test(s)) throw new Bad('link'); return s; });
   }
   if (col === 'sides') { put('name', (v) => str(v, 20)); put('menuId', (v) => str(v, 64)); }
   if ((has(o, 'name') && !o.name) || (has(o, 'title') && !o.title)) throw new Bad('name');
