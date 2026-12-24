@@ -1,7 +1,7 @@
 import { getStore } from '@netlify/blobs';
 import { createHash } from 'node:crypto';
 
-const COLLECTIONS = ['polls', 'menus', 'sides', 'votes'];
+const COLLECTIONS = ['polls', 'menus', 'sides', 'votes', 'orders'];
 const LIMIT = { polls: 50, menus: 500, sides: 1000, votes: 300 };
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -56,7 +56,7 @@ async function load(store) {
   const { blobs } = await store.list();
   const live = new Set(blobs.map((b) => b.key));
   for (const k of cache.keys()) if (!live.has(k)) cache.delete(k);
-  const state = { polls: {}, menus: {}, sides: {}, votes: {} };
+  const state = { polls: {}, menus: {}, sides: {}, votes: {}, orders: {} };
   const h = createHash('sha256');
   await Promise.all(blobs.map(async ({ key, etag }) => {
     const [col, id] = key.split('/');
@@ -107,8 +107,15 @@ async function resetPoll(store, s, { id }) {
   }));
 }
 
+// 카드 순서는 메뉴와 따로 저장한다. 순서를 바꾸는 동안 다른 사람이 메뉴를 고쳐도 서로 덮어쓰지 않는다
+async function reorder(store, s, { id, ids }) {
+  if (!ID.test(id || '') || !has(s.polls, id) || s.polls[id].closed || !Array.isArray(ids)) throw new Bad('order');
+  const list = [...new Set(ids.slice(0, LIMIT.menus))].filter((m) => typeof m === 'string' && has(s.menus, m) && s.menus[m].pollId === id);
+  return store.setJSON(`orders/${id}`, { ids: list });
+}
+
 async function apply(store, s, { op, col, id, data, actor }) {
-  if (!COLLECTIONS.includes(col) || col === 'votes' || !ID.test(id || '') || id === '__proto__') throw new Bad('path');
+  if (!COLLECTIONS.includes(col) || col === 'votes' || col === 'orders' || !ID.test(id || '') || id === '__proto__') throw new Bad('path');
   const c = s[col], key = `${col}/${id}`;
   if (op !== 'delete' && !has(c, id) && Object.keys(c).length >= LIMIT[col]) throw new Bad('full');
   // 투표 마감, 다시 열기, 삭제는 만든 사람(닉네임이 완전히 같은 사람)만. 만든 사람 기록이 없는 투표는 누구나 할 수 있다
@@ -116,7 +123,7 @@ async function apply(store, s, { op, col, id, data, actor }) {
   if (op === 'delete') {
     const menus = col === 'polls' ? Object.keys(s.menus).filter((m) => s.menus[m].pollId === id) : col === 'menus' ? [id] : [];
     const sides = Object.keys(s.sides).filter((x) => menus.includes(s.sides[x].menuId));
-    const keys = new Set([key, ...menus.map((m) => `menus/${m}`), ...sides.map((x) => `sides/${x}`)]);
+    const keys = new Set([key, ...(col === 'polls' ? [`orders/${id}`] : []), ...menus.map((m) => `menus/${m}`), ...sides.map((x) => `sides/${x}`)]);
     return Promise.all([...keys].map((k) => store.delete(k)));
   }
   if (op === 'update') {
@@ -147,6 +154,7 @@ export default async (req) => {
     const { state } = await load(store);
     if (body?.op === 'vote') await vote(store, state, body);
     else if (body?.op === 'resetPoll') await resetPoll(store, state, body);
+    else if (body?.op === 'reorder') await reorder(store, state, body);
     else await apply(store, state, body || {});
     return json(await load(store));
   } catch (e) {

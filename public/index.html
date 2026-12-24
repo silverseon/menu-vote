@@ -44,7 +44,7 @@ button:active,.linkbtn:active{transform:scale(.97)}
 :focus-visible{outline:3px solid var(--bar);outline-offset:2px}
 h1,h2,h3,h4{font-family:var(--point);font-weight:400;line-height:1.3;margin:0}
 b{font-family:var(--point);font-weight:400}
-.wrap{max-width:1000px;margin:0 auto;padding:20px 20px 64px}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 16px 96px}
 
 /* 이름 입력 */
 .intro{min-height:92vh;display:flex;flex-direction:column;justify-content:center;max-width:460px;text-align:center}
@@ -81,13 +81,13 @@ b{font-family:var(--point);font-weight:400}
 .guide[open]::details-content{height:auto}
 
 /* 투표 고르기 */
-.tabs{display:flex;gap:10px;overflow-x:auto;padding:4px 20px;margin:0 -20px 28px;scrollbar-width:none}
+.tabs{display:flex;gap:10px;overflow-x:auto;padding:4px 16px;margin:0 -16px 22px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:11px 18px;font-size:17px;display:flex;gap:8px;align-items:center;white-space:nowrap}
 .tab.on{background:var(--main);border-color:var(--main);color:var(--main-ink)}
 .tab i{font:400 14px var(--body);opacity:.75}
 .tab.plus{border-style:dashed;border-color:var(--bar);background:none;color:var(--main)}
-@media (prefers-color-scheme:dark){.qrow output:not(.zero),.tab.plus,.sadd,.linkbtn,.bar .ct,.add b,.num{color:#a9bbff!important}.hero,.brand img{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)}}
+@media (prefers-color-scheme:dark){.qrow output:not(.zero),.tab.plus,.sadd,.linkbtn,.bar .ct,.add,.num{color:#a9bbff!important}.hero,.brand img{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)}}
 .ptitle{display:flex;align-items:center;gap:10px}
 .ptitle h2{font-size:26px;min-width:0}
 .pill{flex:none;font-size:14px;font-family:var(--point);border-radius:999px;padding:5px 11px;background:var(--soft);color:var(--sub)}
@@ -103,57 +103,59 @@ b{font-family:var(--point);font-weight:400}
 .board b{display:block;font-size:18px;line-height:1.35}
 .board small{display:block;font-size:15px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .board::after{content:"";flex:none;width:9px;height:9px;border:solid var(--sub);border-width:2px 2px 0 0;transform:rotate(45deg)}
-.pacts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 20px}
+.pacts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 .ghost{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px 12px;font-size:17px}
-.banner{background:var(--main);color:var(--main-ink);border-radius:24px;padding:24px;display:flex;gap:16px;align-items:center;box-shadow:0 10px 26px rgba(31,60,136,.22)}
+.banner{background:var(--main);color:var(--main-ink);border-radius:20px;padding:18px 20px;display:flex;gap:16px;align-items:center;box-shadow:0 10px 26px rgba(31,60,136,.22)}
 .banner .t{flex:1;min-width:0}
 .banner small{display:block;font-size:15px;opacity:.85}
-.banner b{display:block;font-size:28px;line-height:1.3;margin:4px 0 6px}
+.banner b{display:block;font-size:25px;line-height:1.3;margin:2px 0 3px}
 .banner span{display:block;font-size:16px;opacity:.9}
 .rbtn{flex:none;border:0;background:rgba(255,255,255,.18);color:inherit;border-radius:18px;padding:13px 15px;font-size:16px;text-align:center}
 .rbtn i{display:block;font-style:normal;font-size:26px;line-height:1.25}
 .back{background:none;border:0;color:inherit;font:400 15px var(--body);text-decoration:underline;text-underline-offset:4px;padding:10px 0 0}
 
-.sec{display:flex;align-items:baseline;gap:10px;margin:40px 0 16px}
+.sec{display:flex;align-items:baseline;gap:4px 10px;margin:28px 0 12px;flex-wrap:wrap}
 .sec h2{font-size:21px}
 .sec small{color:var(--sub);font-size:15px}
 .panel{background:var(--card);box-shadow:var(--shadow);border-radius:22px;padding:10px}
 .empty{color:var(--sub);padding:14px}
-.bar{display:grid;grid-template-columns:30px 1fr auto;gap:14px;align-items:center;padding:14px;border-radius:16px}
+.bar{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;padding:9px 12px;border-radius:14px}
 .bar.first{background:var(--soft)}
 .bar .rk{font-size:24px;text-align:center;line-height:1;font-family:var(--point);color:var(--sub)}
 .bar .bd{min-width:0}
-.bar .nm{font-family:var(--point);font-size:18px;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .nm{font-family:var(--point);font-size:18px;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar .tr{height:8px;background:var(--line);border-radius:999px;overflow:hidden}
 .bar .fl{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--bar),var(--main))}
 .bar .ct{font-family:var(--point);font-size:22px;color:var(--main);white-space:nowrap}
 .bar .ct small{font:400 15px var(--body);color:var(--sub);margin-left:2px}
 
-/* 메뉴 카드 */
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.card{position:relative;background:var(--card);border:2px solid transparent;border-radius:22px;padding:18px 14px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+/* 메뉴 카드: 한 화면에 많이 보이도록 촘촘하게 */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{position:relative;background:var(--card);border:2px solid transparent;border-radius:16px;padding:11px 11px 10px;box-shadow:var(--shadow);display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .card.lead1{border-color:var(--main)}
 .card.closed .vb,.card.closed .chip{opacity:.65;cursor:default}
-.crown{position:absolute;top:-13px;left:14px;background:var(--main);color:var(--main-ink);font:400 14px var(--point);border-radius:999px;padding:4px 11px}
-.card .icon{position:absolute;top:6px;right:4px}
-.card .em{font-size:40px;line-height:1.2}
-.card .nm{font-family:var(--point);font-size:20px;line-height:1.3;margin-top:8px}
-.card .ds,.byu{color:var(--sub);font-size:15px;margin-top:4px}
-.linkbtn{display:block;align-self:flex-start;margin-top:10px;color:var(--main);font:400 15px/1.4 var(--body);text-decoration:underline;text-underline-offset:4px;padding:4px 0}
-.votes{margin:12px 0 14px;font-size:15px;color:var(--sub);line-height:1.45}
-.num{display:block;font-family:var(--point);font-size:17px;color:var(--main);width:max-content}
-.vb{margin-top:auto;border:0;background:var(--soft);border-radius:14px;padding:14px 6px;font-size:17px;white-space:nowrap}
+.card .icon{position:absolute;top:0;right:0;width:42px;height:42px}
+.card .nm{font-family:var(--point);font-size:18px;line-height:1.25;padding-right:30px}
+.card .ds{color:var(--sub);font-size:15px;line-height:1.35;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.votes{margin:3px 0 7px;font-size:15px;line-height:1.4;color:var(--sub);display:flow-root}
+.votes .sadd{float:right;min-height:32px;height:32px;margin:0 -4px 0 6px;padding:0 8px}
+.num{display:inline-block;line-height:32px;font-family:var(--point);font-size:16px;color:var(--main);margin-right:3px}
+.vb{margin-top:auto;border:0;background:var(--soft);border-radius:12px;padding:0 4px;min-height:44px;font-size:17px;white-space:nowrap}
 .vb.on{background:var(--main);color:var(--main-ink)}
-.chips{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.chipw{display:flex;align-items:center;gap:2px}
-.chip{flex:1;min-width:0;border:1.5px solid var(--line);background:none;border-radius:12px;padding:10px 11px;font:400 15px/1.35 var(--body);display:flex;justify-content:space-between;gap:6px;text-align:left}
-.chip i{font-style:normal;opacity:.75;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:7px -5px 0}
+.chipw{display:flex;min-width:0;max-width:100%}
+.chip,.sadd,.linkbtn{min-height:36px;border:1.5px solid var(--line);background:none;border-radius:10px;padding:5px 7px;font:400 15px/1.3 var(--body);display:flex;align-items:center;gap:4px;text-align:left;text-decoration:none}
+.chip{min-width:0}
+.chip i{font-style:normal;opacity:.8;flex:none}
 .chip.on{background:var(--main);border-color:var(--main);color:var(--main-ink)}
-.cx{flex:none;border:0;background:none;color:var(--sub);font:400 18px var(--body);width:34px;height:42px;padding:0;margin-right:-10px;border-radius:10px}
-.sadd{border:0;background:none;color:var(--main);padding:13px 4px 5px;font:400 15px var(--body)}
-.add{border:2px dashed var(--bar);background:none;border-radius:22px;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--sub);font-size:17px}
-.add b{font-size:36px;color:var(--main);line-height:1}
-.foot{margin-top:44px;padding-top:28px;border-top:1px solid var(--line);text-align:center}
+.sadd,.linkbtn{color:var(--main);border-color:transparent;background:var(--bg)}
+.add{border:2px dashed var(--bar);background:none;border-radius:16px;min-height:96px;display:flex;align-items:center;justify-content:center;color:var(--main);font-size:17px}
+/* 꾹 눌러 옮기기 */
+.card.hold{transform:scale(.97);transition:transform .3s ease}
+.card.place{opacity:.35}
+.carry{position:fixed!important;z-index:40;margin:0!important;pointer-events:none;box-shadow:0 14px 34px rgba(12,18,36,.28)!important}
+body.sorting{cursor:grabbing}
+.foot{margin-top:28px;padding-top:22px;border-top:1px solid var(--line);text-align:center}
 .foot .ghost{padding:14px 28px}
 
 /* 주문 받기: 수량 */
@@ -217,8 +219,8 @@ b{font-family:var(--point);font-weight:400}
 .sheet.tall #sumBody{flex:1;overflow:auto;overscroll-behavior:contain;margin:0 -4px 8px;padding:0 4px}
 .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:18px;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .35s cubic-bezier(.22,.8,.3,1);z-index:60;width:max-content;max-width:88vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media (max-width:359px){.wrap{padding-inline:14px}.top{gap:8px}.brand{font-size:19px;gap:7px}.brand img{width:34px;height:34px}.mechip{padding:10px 12px}.tabs{margin-inline:-14px;padding-inline:14px}.rbtn{padding:11px 10px}.sec{flex-wrap:wrap}.vb{font-size:16px}.grid{gap:12px}}
-@media (min-width:640px){.wrap{padding:36px 28px 80px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.pacts{max-width:440px}.tabs{margin-inline:-28px;padding-inline:28px}}
+@media (max-width:359px){.wrap{padding-inline:12px}.top{gap:8px}.brand{font-size:19px;gap:7px}.brand img{width:34px;height:34px}.mechip{padding:10px 12px}.tabs{margin-inline:-12px;padding-inline:12px}.rbtn{padding:11px 10px}.vb{font-size:16px}.grid{gap:8px}}
+@media (min-width:640px){.wrap{padding:36px 28px 80px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.pacts{max-width:440px}.tabs{margin-inline:-28px;padding-inline:28px}}
 @media (min-width:960px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::details-content{animation-duration:.01ms!important;transition-duration:.01ms!important;transition-delay:0s!important}}
 </style>
@@ -245,11 +247,12 @@ b{font-family:var(--point);font-weight:400}
   <details class="guide">
     <summary>📖 이렇게 쓰세요</summary>
     <ol>
-      <li>먹고 싶은 메뉴의 <b>👍 먹고 싶어요</b>를 눌러요. 한 번 더 누르면 취소돼요.</li>
+      <li>먹고 싶은 메뉴의 <b>먹고 싶어요</b>를 눌러요. 한 번 더 누르면 취소돼요.</li>
       <li><b>주문 받기</b>에서는 <b>담기</b>를 누르고 <b>1개 추가, 1개 빼기</b>로 개수를 맞춘 다음 <b>완료</b>를 눌러요.</li>
-      <li>사이드도 먹고 싶으면 <b>＋ 사이드 추가</b>를 누르거나, 이미 올라온 사이드 이름을 눌러요.</li>
-      <li><b>가게 정보 보기</b>가 있으면 눌러서 메뉴판을 볼 수 있어요.</li>
-      <li>메뉴를 고치거나 지우려면 카드 오른쪽 위의 <b>점 세 개</b>를 눌러요.</li>
+      <li>사이드도 먹고 싶으면 <b>＋ 사이드</b>를 누르거나, 이미 올라온 사이드 이름을 눌러요.</li>
+      <li><b>가게 정보</b>가 있으면 눌러서 메뉴판을 볼 수 있어요.</li>
+      <li>메뉴나 사이드를 고치거나 지우려면 카드 오른쪽 위의 <b>점 세 개</b>를 눌러요.</li>
+      <li>카드를 <b>꾹 누른 채 끌면</b> 순서를 바꿀 수 있어요. 모두에게 같은 순서로 보여요.</li>
     </ol>
   </details>
 
@@ -275,8 +278,7 @@ b{font-family:var(--point);font-weight:400}
 <div class="sheet-bg" id="sheetBg">
   <div class="sheet" role="dialog" aria-label="메뉴 올리기">
     <h3 id="menuSheetTitle">＋ 먹고 싶은 메뉴 올리기</h3>
-    <div class="emojis" id="emojis"></div>
-    <input class="field" type="text" id="inName" maxlength="20" placeholder="메뉴 이름 (예: 엽떡, 마라샹궈)" autocomplete="off">
+        <input class="field" type="text" id="inName" maxlength="20" placeholder="메뉴 이름 (예: 엽떡, 마라샹궈)" autocomplete="off">
     <input class="field" type="text" id="inDesc" maxlength="30" placeholder="가게명이나 한마디 (선택)" autocomplete="off">
     <input class="field" type="text" id="inLink" inputmode="url" placeholder="가게 정보·메뉴판 링크 (선택)" autocomplete="off">
     <p class="sh">지도 앱에서 공유한 글을 통째로 붙여 넣어도 돼요. 주소만 골라서 저장해요.</p>
@@ -345,8 +347,10 @@ b{font-family:var(--point);font-weight:400}
   <div class="sheet" role="dialog" aria-label="메뉴 더보기">
     <h3 id="actTitle"></h3>
     <div class="opts">
-      <button class="opt" id="actEdit">수정하기</button>
-      <button class="opt danger" id="actDel">삭제하기</button>
+      <button class="opt" id="actEdit">메뉴 수정하기</button>
+      <button class="opt" id="actFirst">맨 앞으로 옮기기</button>
+      <div id="actSides"></div>
+      <button class="opt danger" id="actDel">메뉴 삭제하기</button>
     </div>
     <div class="srow"><button id="actClose">닫기</button></div>
   </div>
@@ -393,15 +397,14 @@ function h(t, a, ...c){
   return e;
 }
 const BASE = location.origin + location.pathname;
-const EMOJIS = ['🍗','🍕','🍔','🍜','🍣','🥟','🍖','🌶️','🍢','🥗','🍝','🥘','🌮','🍱','🥩','🍤','🍛','🥪','🍲','🧆','🍩','☕','🍞','🥓'];
 const POLL_EMOJIS = ['🍽️','🍰','🍻','☕','🌙','🍗','🍕','➕'];
 const DEFAULTS = [
-  { emoji:'🍕', name:'피자', desc:'' },
-  { emoji:'🍗', name:'치킨', desc:'' },
-  { emoji:'🍖', name:'족발+막국수', desc:'' },
-  { emoji:'🍢', name:'떡볶이', desc:'' }
+  { name:'피자', desc:'' },
+  { name:'치킨', desc:'' },
+  { name:'족발+막국수', desc:'' },
+  { name:'떡볶이', desc:'' }
 ];
-const S = { polls: [], menus: [], sides: [], votes: [], sideFor: null, editMenu: null, editPoll: null, sumTab: 'menu', uid: null, canWrite: null, canEdit: false, got: { polls: false, menus: false }, sel: null, rand: null, optim: null, vp: 0, emoji: '🍗', pemoji: '🍽️', name: '' };
+const S = { polls: [], menus: [], sides: [], orders: [], orderWait: null, votes: [], sideFor: null, editMenu: null, editPoll: null, sumTab: 'menu', uid: null, canWrite: null, canEdit: false, got: { polls: false, menus: false }, sel: null, rand: null, optim: null, vp: 0, pemoji: '🍽️', name: '' };
 let db = null, user = null, q = Promise.resolve(), toastT, armT;
 
 try { S.name = (localStorage.getItem('dv_name') || '').trim(); } catch(e){}
@@ -471,7 +474,14 @@ function nudge(){ S.name = ''; showView(); toast('먼저 닉네임을 적어 주
 
 /* ---------- polls ---------- */
 const curPoll = () => S.polls.find(p => p.id === S.sel) || null;
-const curMenus = () => S.menus.filter(m => m.pollId === S.sel);
+// 끌어서 정한 순서대로. 순서를 정한 뒤 새로 올린 메뉴는 맨 뒤에 온다
+function curMenus(){
+  const list = S.menus.filter(m => m.pollId === S.sel), w = S.orderWait;
+  const ids = (w && w.id === S.sel ? w.ids : (S.orders.find(o => o.id === S.sel) || {}).ids) || [];
+  if (!ids.length) return list;
+  const at = new Map(ids.map((id, i) => [id, i])), pos = m => at.has(m.id) ? at.get(m.id) : Infinity;
+  return list.sort((a, b) => pos(a) === pos(b) ? 0 : pos(a) - pos(b));
+}
 const curSides = () => S.sides.filter(s => s.pollId === S.sel);
 const pollKeys = () => [...curMenus().map(m => m.id), ...curSides().map(s => 's:' + s.id)];
 function ensureSel(){
@@ -616,7 +626,7 @@ function renderQty(force){
   if (!m || !p || p.closed || m.pollId !== p.id){ closeLayer(qtyBg); return; }
   const rows = [[m.id, m.name], ...curSides().filter(x => x.menuId === m.id).map(x => ['s:' + x.id, x.name])];
   const sig = JSON.stringify(rows), box = $('#qtyRows');
-  $('#qtyTitle').textContent = (m.emoji || '') + ' ' + m.name;
+  $('#qtyTitle').textContent = m.name;
   if (sig !== qtySig){ // 누르는 도중 버튼이 바뀌지 않게, 구성이 달라졌을 때만 새로 그린다
     qtySig = sig; box.replaceChildren();
     rows.forEach(([id, name], i) => {
@@ -652,6 +662,7 @@ function pick(id, kind){
    draw()는 화면을 새로 그린다. 그리기 전 모습을 기억해 두었다가 바뀐 부분만 이어서 움직인다. */
 const EASE = 'cubic-bezier(.22,.8,.3,1)';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let drag = null;
 const running = new Map(); // 움직이는 도중에 다시 그려져도 끊기지 않게 이어 붙인다
 let lastSel = null;
 const slides = k => /^(m:|b:|s:|t:|add$)/.test(k);
@@ -683,6 +694,7 @@ function leave(o){
   move(g, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.9)' }], 260); setTimeout(() => g.remove(), 240);
 }
 function render(){
+  if (drag){ drag.dirty = true; return; } // 누르거나 끄는 동안에는 카드를 새로 그리지 않는다
   if (calm.matches || document.hidden || $('#main').hidden) { draw(); lastSel = S.sel; return; }
   const old = snap(), tabsX = $('#tabs').scrollLeft;
   draw();
@@ -751,7 +763,7 @@ function draw(){
   $('#gridTitle').textContent = order ? '메뉴 담기' : '메뉴 고르기';
   $('#resetVotes').textContent = word(poll) + ' 초기화';
   const ranked = [...list].sort((a, b) => b.want.length - a.want.length || a.pass - b.pass || a.m.ord - b.m.ord);
-  $('#mcount').textContent = S.got.menus ? `${list.length}개` : '';
+  $('#mcount').textContent = S.got.menus ? `${list.length}개` + (!closed && list.length > 1 ? ' · 꾹 눌러 끌면 순서가 바뀌어요' : '') : '';
 
   // poll head
   const ph = $('#phead'); ph.replaceChildren();
@@ -774,7 +786,7 @@ function draw(){
     title = cnt || sc ? [cnt ? `메뉴 ${cnt}개` : '', sc ? `사이드 ${sc}개` : ''].filter(Boolean).join(' · ') : '아직 주문이 없어요';
     sub = cnt || sc ? `${people}명이 담았어요` : closed ? '주문이 마감됐어요' : list.length ? '아래에서 먹고 싶은 메뉴를 담아 주세요!' : poll.link ? '메뉴판을 보고 먹고 싶은 메뉴를 올려 주세요!' : '아래에서 먹고 싶은 메뉴를 올려 주세요!';
   }
-  else if (randM){ label = `🎲 랜덤 뽑기 결과 (${randM.length}개)`; title = randM.map(o => (o.m.emoji || '') + ' ' + o.m.name).join('  ·  '); sub = randM.length === 1 ? `${randM[0].want.length}명이 먹고 싶어해요` : '🎲를 누르면 다시 뽑아요'; }
+  else if (randM){ label = `🎲 랜덤 뽑기 결과 (${randM.length}개)`; title = randM.map(o => o.m.name).join('  ·  '); sub = randM.length === 1 ? `${randM[0].want.length}명이 먹고 싶어해요` : '🎲를 누르면 다시 뽑아요'; }
   else if (top && top.want.length > 0){
     const ties = ranked.filter(o => o.want.length === top.want.length && o.pass === top.pass);
     label = (closed ? '최종 ' : '현재 ') + (ties.length > 1 ? `공동 1위 ${ties.length}개` : '1위' + (closed ? '' : ' 후보'));
@@ -788,12 +800,12 @@ function draw(){
 
   // bars
   const bars = $('#bars'); bars.replaceChildren();
-  const withVotes = ranked.filter(o => o.want.length > 0).slice(0, 6);
+  const withVotes = ranked.filter(o => o.want.length > 0).slice(0, 3);
   if (!withVotes.length) bars.append(h('div', { class: 'empty' }, '아직 고른 사람이 없어요.'));
   const denom = Math.max(people, 1);
   withVotes.forEach((o, i) => bars.append(h('div', { 'data-k': 'b:' + o.m.id, class: 'bar' + (i === 0 ? ' first' : '') },
     h('div', { class: 'rk' }, ['🥇', '🥈', '🥉'][i] || String(i + 1)),
-    h('div', { class: 'bd' }, h('div', { class: 'nm' }, (o.m.emoji || '🍽️') + ' ' + o.m.name), h('div', { class: 'tr' }, h('div', { 'data-k': 'f:' + o.m.id, class: 'fl', style: `width:${Math.max(6, Math.round(o.want.length / denom * 100))}%` }))),
+    h('div', { class: 'bd' }, h('div', { class: 'nm' }, o.m.name), h('div', { class: 'tr' }, h('div', { 'data-k': 'f:' + o.m.id, class: 'fl', style: `width:${Math.max(6, Math.round(o.want.length / denom * 100))}%` }))),
     h('div', { 'data-k': 'c:' + o.m.id, class: 'ct' }, String(o.want.length), h('small', {}, '명')))));
 
   // grid
@@ -808,30 +820,105 @@ function draw(){
     const on = mine[m.id] === 'want';
     const sides = sidesAll.filter(x => x.menuId === m.id);
     const okLink = m.link && /^https?:\/\//i.test(m.link);
-    g.append(h('div', { 'data-k': 'm:' + m.id, class: 'card' + (m.id === leadId ? ' lead1' : '') + (closed ? ' closed' : '') },
-      m.id === leadId ? h('div', { class: 'crown' }, '👑 1위') : null,
-      !closed ? h('button', { class: 'icon', 'aria-label': '메뉴 더보기', onclick: () => openMenuActions(m.id) }) : null,
-      h('div', { class: 'em' }, m.emoji || '🍽️'),
+    const n = qty(mine[m.id]), cnt = order ? o.n + '개' : o.want.length + '명';
+    g.append(h('div', { 'data-k': 'm:' + m.id, 'data-m': m.id, class: 'card' + (m.id === leadId ? ' lead1' : '') + (closed ? ' closed' : '') },
+      !closed ? h('button', { class: 'icon', 'aria-label': m.name + ' 더보기', onclick: () => openMenuActions(m.id) }) : null,
       h('div', { class: 'nm' }, m.name),
-      m.desc ? h('div', { class: 'ds' }, m.desc) : null,
-      m.byName ? h('div', { class: 'byu' }, m.byName + '님이 올렸어요') : null,
-      okLink ? h('a', { class: 'linkbtn', href: m.link, target: '_blank', rel: 'noopener noreferrer' }, '가게 정보 보기') : null,
-      h('div', { class: 'votes' }, h('span', { 'data-k': 'n:' + m.id, class: 'num' }, order ? o.n + '개' : o.want.length + '명'), o.want.length ? o.want.join(', ') : '아직 없어요'),
+      m.desc || m.byName ? h('div', { class: 'ds' }, [m.desc, m.byName && m.byName + '님이 올림'].filter(Boolean).join(' · ')) : null,
+      h('div', { class: 'votes' }, closed ? null : h('button', { class: 'sadd', 'aria-label': m.name + ' 사이드 추가', onclick: () => openSide(m.id) }, '＋ 사이드'), h('span', { 'data-k': 'n:' + m.id, class: 'num' }, (m.id === leadId ? '1위 ' : '') + cnt)
+        , o.want.slice(0, 6).map(x => x.replace(/ /g, '\u00a0')).join(', ') + (o.want.length > 6 ? ` 외 ${o.want.length - 6}명` : '')),
       order
-        ? h('button', { 'data-k': 'v:' + m.id, class: 'vb' + (qty(mine[m.id]) ? ' on' : ''), onclick: () => openQty(m.id) }, qty(mine[m.id]) ? `내 주문 ${qty(mine[m.id])}개` : closed ? '마감' : '담기')
-        : h('button', { 'data-k': 'v:' + m.id, class: 'vb' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => pick(m.id, 'want') }, on ? '✅ 선택했어요' : '👍 먹고 싶어요'),
-      sides.length ? h('div', { class: 'chips' }, sides.map(sd => {
-        const sk = 's:' + sd.id, sOn = mine[sk] === 'want', n = qty(mine[sk]), tot = sideN[sk] || 0;
-        const del = closed ? null : h('button', { class: 'cx', 'aria-label': sd.name + ' 삭제', onclick: () => delSide(sd.id) }, '×');
+        ? h('button', { 'data-k': 'v:' + m.id, class: 'vb' + (n ? ' on' : ''), onclick: () => openQty(m.id) }, n ? `내 주문 ${n}개` : closed ? '마감' : '담기')
+        : h('button', { 'data-k': 'v:' + m.id, class: 'vb' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => pick(m.id, 'want') }, on ? '선택했어요' : '먹고 싶어요'),
+      sides.length || okLink ? h('div', { class: 'chips' }, sides.map(sd => {
+        const sk = 's:' + sd.id, sn = qty(mine[sk]), tot = sideN[sk] || 0;
         return h('div', { 'data-k': 's:' + sd.id, class: 'chipw' },
-          h('button', { 'data-k': 'p:' + sd.id, class: 'chip' + (sOn || order && n ? ' on' : ''), 'aria-pressed': String(!!n), onclick: () => order ? openQty(m.id) : pick(sk, 'want') }, (sOn || order && n ? '✔ ' : '') + sd.name, h('i', { 'aria-label': tot + (order ? '개' : '명') }, String(tot))), del);
-      })) : null,
-      closed ? null : h('button', { class: 'sadd', onclick: () => openSide(m.id) }, '＋ 사이드 추가')));
+          h('button', { 'data-k': 'p:' + sd.id, class: 'chip' + (sn ? ' on' : ''), 'aria-pressed': String(!!sn), onclick: () => order ? openQty(m.id) : pick(sk, 'want') }, sd.name, h('i', { 'aria-label': tot + (order ? '개' : '명') }, String(tot))));
+      }),
+      okLink ? h('a', { class: 'linkbtn', href: m.link, target: '_blank', rel: 'noopener noreferrer', draggable: 'false' }, '가게 정보') : null) : null));
   });
-  if (S.got.menus && !closed) g.append(h('button', { 'data-k': 'add', class: 'add', onclick: () => openSheet() }, h('b', {}, '＋'), '메뉴 더 올리기'));
+  if (S.got.menus && !closed) g.append(h('button', { 'data-k': 'add', class: 'add', onclick: () => openSheet() }, '＋ 메뉴 올리기'));
 
   renderSummary(); renderQty();
 }
+
+/* ---------- 카드 순서 바꾸기 ----------
+   손가락은 0.4초 꾹 누른 뒤, 마우스는 누른 채 움직이면 시작한다. 그냥 밀면 평소처럼 화면이 넘어간다. */
+function saveOrder(ids){
+  const w = S.orderWait = { id: S.sel, ids }; render();
+  db.reorder(w.id, ids).catch(() => toast('순서를 바꾸지 못했어요. 인터넷 연결을 확인해 주세요'))
+    .then(() => { if (S.orderWait === w) S.orderWait = null; render(); });
+}
+function endHold(){
+  const d = drag; if (!d) return;
+  clearTimeout(d.timer); d.card.classList.remove('hold');
+  setTimeout(() => { if (drag === d){ drag = null; if (d.dirty) render(); } }, 60); // 버튼 누름이 먼저 처리되게 잠깐 기다린다
+}
+function lift(){
+  const d = drag, r = d.card.getBoundingClientRect(); if (!d.card.isConnected) return endHold();
+  d.on = true; d.card.classList.remove('hold'); document.body.classList.add('sorting');
+  const g = d.ghost = d.card.cloneNode(true);
+  g.querySelectorAll('[data-k]').forEach(x => x.removeAttribute('data-k')); g.removeAttribute('data-k'); g.removeAttribute('data-m');
+  g.className += ' carry'; g.setAttribute('aria-hidden', 'true');
+  Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', transform: 'scale(1.04)' });
+  document.body.append(g); move(g, [{ transform: 'none' }, { transform: 'scale(1.04)' }], 180);
+  d.dx = d.x - r.left; d.dy = d.y - r.top; d.card.classList.add('place');
+  d.before = cardIds().join(); if (navigator.vibrate) try { navigator.vibrate(15); } catch(e){}
+  d.raf = requestAnimationFrame(tick);
+}
+const cards = () => [...document.querySelectorAll('#grid .card')], cardIds = () => cards().map(c => c.dataset.m);
+function tick(){
+  const d = drag; if (!d || !d.on) return;
+  const edge = 90, up = edge - d.y, down = d.y - (innerHeight - edge); // 화면 위아래 끝으로 가져가면 저절로 넘어간다
+  if (up > 0) scrollBy(0, -Math.min(14, up / 5)); else if (down > 0) scrollBy(0, Math.min(14, down / 5));
+  d.ghost.style.left = d.x - d.dx + 'px'; d.ghost.style.top = d.y - d.dy + 'px';
+  const grid = $('#grid'), b = grid.getBoundingClientRect(), x = d.x - b.left + grid.offsetLeft, y = d.y - b.top + grid.offsetTop;
+  const all = cards(), over = all.find(c => x >= c.offsetLeft && x <= c.offsetLeft + c.offsetWidth && y >= c.offsetTop && y <= c.offsetTop + c.offsetHeight);
+  if (over !== d.over){
+    d.over = over;
+    if (over && over !== d.card){
+      const old = new Map(all.map(c => [c, c.getBoundingClientRect()]));
+      if (all.indexOf(over) > all.indexOf(d.card)) over.after(d.card); else over.before(d.card);
+      all.forEach(c => { const o = old.get(c); c.getAnimations().forEach(a => a.cancel()); const n = c.getBoundingClientRect(), mx = o.left - n.left, my = o.top - n.top;
+        if (Math.abs(mx) > 1 || Math.abs(my) > 1) move(c, [{ transform: `translate(${mx}px,${my}px)` }, { transform: 'none' }], 260); });
+    }
+  }
+  d.raf = requestAnimationFrame(tick);
+}
+function drop(cancel){
+  const d = drag; if (!d) return;
+  if (!d.on) return endHold();
+  cancelAnimationFrame(d.raf); document.body.classList.remove('sorting');
+  const ids = cardIds(), changed = !cancel && ids.join() !== d.before, r = d.card.getBoundingClientRect(), g = d.ghost;
+  const a = move(g, [{ left: g.style.left, top: g.style.top, transform: 'scale(1.04)' }, { left: r.left + 'px', top: r.top + 'px', transform: 'none' }], 220);
+  Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', transform: 'none' });
+  const done = () => { g.remove(); d.card.classList.remove('place'); };
+  if (a) a.onfinish = a.oncancel = done; else done();
+  drag = null; noClick = performance.now();
+  if (changed){ saveOrder(ids); toast('순서를 바꿨어요'); } else render();
+}
+let noClick = -1e9;
+$('#grid').addEventListener('pointerdown', e => {
+  const card = e.target.closest('.card'), p = curPoll();
+  if (drag){ if (drag.on) return; endHold(); return; }
+  if (!card || !e.isPrimary || e.button || !p || p.closed || cards().length < 2) return;
+  const mouse = e.pointerType === 'mouse';
+  drag = { card, mouse, id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, over: card };
+  if (!mouse){ const d = drag; d.pre = setTimeout(() => { if (drag === d) card.classList.add('hold'); }, 120); d.timer = setTimeout(() => { if (drag === d) lift(); }, 400); }
+});
+addEventListener('pointermove', e => {
+  const d = drag; if (!d || e.pointerId !== d.id) return;
+  d.x = e.clientX; d.y = e.clientY;
+  if (d.on || Math.hypot(d.x - d.sx, d.y - d.sy) < 8) return;
+  if (d.mouse) lift(); else { clearTimeout(d.pre); endHold(); }
+});
+addEventListener('pointerup', e => { if (drag && e.pointerId === drag.id){ clearTimeout(drag.pre); drop(false); } });
+addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id){ clearTimeout(drag.pre); drop(true); } });
+addEventListener('blur', () => { if (drag){ clearTimeout(drag.pre); drop(true); } });
+document.addEventListener('touchmove', e => { if (drag && drag.on && e.cancelable) e.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', e => { if (drag || e.target.closest && e.target.closest('#grid .card') && performance.now() - noClick < 800) e.preventDefault(); });
+document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('#grid')) e.preventDefault(); });
+document.addEventListener('click', e => { if (performance.now() - noClick < 350){ e.preventDefault(); e.stopPropagation(); } }, true); // 옮기고 손을 뗄 때 버튼이 눌리지 않게
 
 function delMenu(id){
   const m = S.menus.find(x => x.id === id); if (!m) return;
@@ -845,7 +932,6 @@ function emojiGrid(boxId, list, cur, onPick){
   const box = $(boxId); box.replaceChildren();
   list.forEach(e => box.append(h('button', { class: e === cur ? 'sel' : '', onclick: () => onPick(e) }, e)));
 }
-const buildEmojis = () => emojiGrid('#emojis', EMOJIS, S.emoji, e => { S.emoji = e; buildEmojis(); });
 const buildPEmojis = () => emojiGrid('#pemojis', POLL_EMOJIS, S.pemoji, e => { S.pemoji = e; buildPEmojis(); });
 
 const sheetBg = $('#sheetBg'), pollBg = $('#pollBg');
@@ -855,12 +941,11 @@ function openSheet(editId){
   const m = editId ? S.menus.find(x => x.id === editId) : null;
   if (editId && !m) return;
   S.editMenu = m ? m.id : null;
-  if (m) S.emoji = m.emoji || '🍽️';
   $('#menuSheetTitle').textContent = m ? '✏️ 메뉴 수정하기' : '＋ 먹고 싶은 메뉴 올리기';
   $('#submit').textContent = m ? '저장' : '추가';
   $('#inName').value = m ? m.name : ''; $('#inDesc').value = m ? (m.desc || '') : ''; $('#inLink').value = m ? (m.link || '') : '';
   $('#autoHint').hidden = !!m; $('#autoHint').textContent = isOrder(curPoll()) ? '올리면 내 주문에 1개가 바로 담겨요.' : '올리면 내 표도 같이 들어가요.';
-  buildEmojis(); openLayer(sheetBg); setTimeout(() => $('#inName').focus(), 50);
+  openLayer(sheetBg); setTimeout(() => $('#inName').focus(), 50);
 }
 function closeSheet(){ closeLayer(sheetBg); }
 $('#cancel').onclick = closeSheet;
@@ -875,11 +960,11 @@ $('#submit').onclick = async () => {
   if (curMenus().some(m => m.id !== S.editMenu && m.name.replace(/\s/g, '') === name.replace(/\s/g, ''))) return toast('이미 있는 메뉴예요');
   try {
     if (S.editMenu){
-      await db.doc('menus/' + S.editMenu).update({ emoji: S.emoji, name, desc, link });
+      await db.doc('menus/' + S.editMenu).update({ name, desc, link });
       closeSheet(); toast('메뉴를 수정했어요');
     } else {
       const ref = db.collection('menus').doc();
-      await ref.set({ pollId: poll.id, emoji: S.emoji, name, desc, ...(link ? { link } : {}), byName: S.name.trim(), ord: Date.now() });
+      await ref.set({ pollId: poll.id, name, desc, ...(link ? { link } : {}), byName: S.name.trim(), ord: Date.now() });
       $('#inName').value = ''; $('#inDesc').value = ''; $('#inLink').value = ''; closeSheet(); addMine(ref.id); toast(isOrder(poll) ? '메뉴를 올리고 1개 담았어요 🎉' : '메뉴를 올리고 투표했어요 🎉');
     }
   } catch(e){ toast('저장에 실패했어요. 인터넷 연결을 확인해 주세요'); }
@@ -922,7 +1007,7 @@ $('#pSubmit').onclick = async () => {
       await ref.set({ title, emoji: S.pemoji, ...(order ? { mode: 'order' } : {}), ...(link ? { link } : {}), ord: Date.now(), closed: false, byName: S.name.trim() });
       if (!order && $('#pDefaults').checked){
         const t = Date.now();
-        await Promise.all(DEFAULTS.map((d, i) => db.collection('menus').doc().set({ pollId: ref.id, emoji: d.emoji, name: d.name, desc: d.desc, ord: t + i })));
+        await Promise.all(DEFAULTS.map((d, i) => db.collection('menus').doc().set({ pollId: ref.id, name: d.name, desc: d.desc, ord: t + i })));
       }
       closePollSheet(); selectPoll(ref.id); $('#tabs').scrollTo({ left: 0, behavior: 'smooth' }); toast(order ? '주문을 받기 시작했어요 🎉' : '새 투표를 열었어요 🎉');
     }
@@ -985,10 +1070,17 @@ const actBg = $('#actBg'), rndBg = $('#rndBg'), sumBg = $('#sumBg');
 let actId = null, rndN = 1;
 function openMenuActions(id){
   const m = S.menus.find(x => x.id === id); if (!m) return;
-  actId = id; $('#actTitle').textContent = (m.emoji || '') + ' ' + m.name; openLayer(actBg);
+  actId = id;
+  $('#actFirst').hidden = curMenus()[0]?.id === id;
+  $('#actSides').replaceChildren(...curSides().filter(x => x.menuId === id).map(x => h('button', { class: 'opt danger', onclick: () => { closeLayer(actBg); delSide(x.id); } }, `사이드 ‘${x.name}’ 삭제하기`)));
+  $('#actTitle').textContent = m.name; openLayer(actBg);
 }
 $('#actClose').onclick = () => closeLayer(actBg);
 actBg.addEventListener('click', e => { if (e.target === actBg) closeLayer(actBg); });
+$('#actFirst').onclick = () => {
+  closeLayer(actBg);
+  saveOrder([actId, ...curMenus().map(m => m.id).filter(id => id !== actId)]);
+};
 $('#actEdit').onclick = () => { const id = actId; closeLayer(actBg); openSheet(id); };
 $('#actDel').onclick = () => { const id = actId; closeLayer(actBg); delMenu(id); };
 
@@ -1027,7 +1119,7 @@ function summaryData(){
     const p = v.picks || {}, nm = v.name || '이름 없음', items = [];
     const add = (t, label, n) => { t.n += n; t.names.push(order ? `${nm} ${n}` : nm); items.push(label + (order ? ` ${n}개` : '')); };
     for (const g of byMenu){
-      const n = qty(p[g.m.id]); if (n) add(g, (g.m.emoji || '') + ' ' + g.m.name, n);
+      const n = qty(p[g.m.id]); if (n) add(g, g.m.name, n);
       for (const x of g.sides){ const k = qty(p['s:' + x.s.id]); if (k) add(x, `🥤 ${x.s.name} (${g.m.name})`, k); }
     }
     if (items.length) byPerson.push({ name: nm, items });
@@ -1047,7 +1139,7 @@ function renderSummary(){
   if (S.sumTab === 'menu'){
     if (!byMenu.length) body.append(h('div', { class: 'empty' }, order ? '아직 주문이 없어요' : '아직 메뉴가 없어요'));
     byMenu.forEach(g => body.append(h('div', { class: 'sg' },
-      h('h4', {}, `${g.m.emoji || ''} ${g.m.name} · ${g.n}${unit}`),
+      h('h4', {}, `${g.m.name} · ${g.n}${unit}`),
       h('div', { class: 'nl' + (g.names.length ? '' : ' none') }, g.names.length ? g.names.join(', ') : '아직 고른 사람이 없어요'),
       g.sides.length ? h('div', { class: 'sub' }, g.sides.map(x => h('div', {}, `🥤 ${x.s.name} · ${x.n}${unit}` + (x.names.length ? ' — ' + x.names.join(', ') : '')))) : null)));
   } else {
@@ -1062,7 +1154,7 @@ function summaryText(){
   if (order) lines.push(`${totalText(data)} (${byPerson.length}명)`);
   if (S.sumTab === 'menu'){
     byMenu.forEach(g => {
-      lines.push('', `${g.m.emoji || ''} ${g.m.name} ${order ? g.n + '개' : `(${g.n}명)`}`, g.names.length ? g.names.join(', ') : '-');
+      lines.push('', `${g.m.name} ${order ? g.n + '개' : `(${g.n}명)`}`, g.names.length ? g.names.join(', ') : '-');
       g.sides.forEach(x => lines.push(`  🥤 ${x.s.name} ${order ? x.n + '개' : `(${x.n}명)`}` + (x.names.length ? ': ' + x.names.join(', ') : '')));
     });
   } else {
@@ -1107,7 +1199,7 @@ const API = (() => {
   const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(20)), b => b.toString(16).padStart(2, '0')).join('');
   const subs = []; let state = null, rev = '', wseq = 0, writes = Promise.resolve(), timer = null, fails = 0;
   const api = {};
-  const docsOf = col => Object.entries(state[col]).map(([id, d]) => ({ id, data: () => d })).sort((a, b) => (a.data().ord || 0) - (b.data().ord || 0));
+  const docsOf = col => Object.entries(state[col] || {}).map(([id, d]) => ({ id, data: () => d })).sort((a, b) => (a.data().ord || 0) - (b.data().ord || 0));
   const emit = s => s.next({ docs: docsOf(s.col), metadata: { fromCache: false } });
   function take(r){
     if (!r.state || r.rev === rev) return;
@@ -1141,6 +1233,7 @@ const API = (() => {
   api.collection = col => ({ doc: () => doc(col, rnd().slice(0, 20)), orderBy(){ return this; }, onSnapshot(next){ const s = { col, next }; subs.push(s); if (state) emit(s); } });
   api.vote = (name, changes) => send({ op: 'vote', name: name.trim().slice(0, 12), changes });
   api.resetPoll = id => send({ op: 'resetPoll', id });
+  api.reorder = (id, ids) => send({ op: 'reorder', id, ids });
   api.start = poll;
   return api;
 })();
@@ -1161,6 +1254,7 @@ const API = (() => {
     if (!snap.metadata.fromCache || S.menus.length) S.got.menus = true;
     render();
   }, () => {});
+  db.collection('orders').onSnapshot(snap => { S.orders = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
   db.collection('sides').orderBy('ord').onSnapshot(snap => {
     S.sides = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     render();
