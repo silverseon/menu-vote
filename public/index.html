@@ -201,6 +201,7 @@ body.sorting{cursor:grabbing}
 .opt{display:block;width:100%;text-align:left;border:0;background:var(--bg);border-radius:16px;padding:18px 20px;font-size:18px;margin-top:12px}
 .opt small{display:block;font:400 15px/1.5 var(--body);color:var(--sub);margin-top:3px}
 .opt.danger{color:var(--danger)}
+#actTitle small{font:400 15px var(--body);color:var(--sub);margin-left:4px;white-space:nowrap}
 .opts{margin:16px 0 20px}
 .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 22px}
 .nums button{border:0;background:var(--bg);border-radius:16px;padding:16px 0;font-size:20px}
@@ -822,7 +823,7 @@ function draw(){
     g.append(h('div', { 'data-k': 'm:' + m.id, 'data-m': m.id, class: 'card' + (leads.has(m.id) ? ' lead1' : '') + (closed ? ' closed' : '') },
       !closed ? h('button', { class: 'icon', 'aria-label': m.name + ' 더보기', onclick: () => openMenuActions(m.id) }) : null,
       h('div', { class: 'nm' }, m.name),
-      m.desc || m.byName ? h('div', { class: 'ds' }, [m.desc, m.byName && m.byName + '님이 올림'].filter(Boolean).join(' · ')) : null,
+      m.desc ? h('div', { class: 'ds' }, m.desc) : null,
       h('div', { class: 'votes' }, closed ? null : h('button', { class: 'sadd', 'aria-label': m.name + ' 사이드 추가', onclick: () => openSide(m.id) }, '＋ 사이드'), h('span', { 'data-k': 'n:' + m.id, class: 'num' }, (leads.has(m.id) ? '1위 ' : '') + cnt)
         , o.want.slice(0, 6).map(x => x.replace(/ /g, '\u00a0')).join(', ') + (o.want.length > 6 ? ` 외 ${o.want.length - 6}명` : '')),
       order
@@ -1071,7 +1072,7 @@ function openMenuActions(id){
   actId = id;
   $('#actFirst').hidden = curMenus()[0]?.id === id;
   $('#actSides').replaceChildren(...curSides().filter(x => x.menuId === id).map(x => h('button', { class: 'opt danger', onclick: () => { closeLayer(actBg); delSide(x.id); } }, `사이드 ‘${x.name}’ 삭제하기`)));
-  $('#actTitle').textContent = m.name; openLayer(actBg);
+  $('#actTitle').replaceChildren(m.name, m.byName ? h('small', {}, ' ' + m.byName + '님이 올림') : ''); openLayer(actBg);
 }
 $('#actClose').onclick = () => closeLayer(actBg);
 actBg.addEventListener('click', e => { if (e.target === actBg) closeLayer(actBg); });
