@@ -110,16 +110,17 @@ b{font-family:var(--point);font-weight:400}
 .banner small{display:block;font-size:15px;opacity:.85}
 .banner b{display:block;font-size:25px;line-height:1.3;margin:2px 0 3px}
 .banner span{display:block;font-size:16px;opacity:.9}
-.rbtn{flex:none;border:0;background:rgba(255,255,255,.18);color:inherit;border-radius:18px;padding:13px 15px;font-size:16px;text-align:center}
-.rbtn i{display:block;font-style:normal;font-size:26px;line-height:1.25}
-.back{background:none;border:0;color:inherit;font:400 15px var(--body);text-decoration:underline;text-underline-offset:4px;padding:10px 0 0}
-
+.rbtn{flex:none;align-self:center;margin-left:auto;border:1.5px solid var(--line);background:var(--card);border-radius:12px;min-height:42px;padding:0 13px;font-size:16px}
+.picks{margin:16px 0 20px;max-height:52vh;overflow:auto}
+.picks div{background:var(--soft);border-radius:16px;padding:16px 14px;text-align:center;font-family:var(--point);font-size:22px;line-height:1.3}
+.picks div+div{margin-top:10px}
 .sec{display:flex;align-items:baseline;gap:4px 10px;margin:28px 0 12px;flex-wrap:wrap}
 .sec h2{font-size:21px}
 .sec small{color:var(--sub);font-size:15px}
 .panel{background:var(--card);box-shadow:var(--shadow);border-radius:22px;padding:10px}
 .empty{color:var(--sub);padding:14px}
 .bar{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;padding:9px 12px;border-radius:14px}
+.bar.first+.bar.first{margin-top:5px}
 .bar.first{background:var(--soft)}
 .bar .rk{font-size:24px;text-align:center;line-height:1;font-family:var(--point);color:var(--sub)}
 .bar .bd{min-width:0}
@@ -219,7 +220,7 @@ body.sorting{cursor:grabbing}
 .sheet.tall #sumBody{flex:1;overflow:auto;overscroll-behavior:contain;margin:0 -4px 8px;padding:0 4px}
 .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:18px;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .35s cubic-bezier(.22,.8,.3,1);z-index:60;width:max-content;max-width:88vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media (max-width:359px){.wrap{padding-inline:12px}.top{gap:8px}.brand{font-size:19px;gap:7px}.brand img{width:34px;height:34px}.mechip{padding:10px 12px}.tabs{margin-inline:-12px;padding-inline:12px}.rbtn{padding:11px 10px}.vb{font-size:16px}.grid{gap:8px}}
+@media (max-width:359px){.wrap{padding-inline:12px}.top{gap:8px}.brand{font-size:19px;gap:7px}.brand img{width:34px;height:34px}.mechip{padding:10px 12px}.tabs{margin-inline:-12px;padding-inline:12px}.rbtn{padding:0 10px;font-size:15px}.vb{font-size:16px}.grid{gap:8px}}
 @media (min-width:640px){.wrap{padding:36px 28px 80px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.pacts{max-width:440px}.tabs{margin-inline:-28px;padding-inline:28px}}
 @media (min-width:960px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::details-content{animation-duration:.01ms!important;transition-duration:.01ms!important;transition-delay:0s!important}}
@@ -263,7 +264,7 @@ body.sorting{cursor:grabbing}
     <div id="phead"></div>
     <div class="banner" id="banner"></div>
 
-    <div id="popular"><div class="sec"><h2>🔥 지금 인기 메뉴</h2><small>실시간으로 바뀌어요</small></div>
+    <div id="popular"><div class="sec"><h2>🔥 지금 인기 메뉴</h2><button class="rbtn" id="rndBtn">🎲 랜덤 뽑기</button></div>
     <div class="panel"><div class="bars" id="bars"></div></div></div>
 
     <div class="sec"><h2 id="gridTitle">메뉴 고르기</h2><small id="mcount"></small></div>
@@ -356,6 +357,14 @@ body.sorting{cursor:grabbing}
   </div>
 </div>
 
+<div class="sheet-bg center" id="resBg">
+  <div class="dlg" role="dialog" aria-labelledby="resTitle">
+    <h3 id="resTitle"></h3>
+    <div class="picks" id="picks" aria-live="polite"></div>
+    <div class="srow"><button id="resAgain">다시 뽑기</button><button class="go" id="resOk">확인</button></div>
+  </div>
+</div>
+
 <div class="sheet-bg" id="rndBg">
   <div class="sheet" role="dialog" aria-label="랜덤 뽑기">
     <h3>🎲 몇 개를 뽑을까요?</h3>
@@ -404,7 +413,7 @@ const DEFAULTS = [
   { name:'족발+막국수', desc:'' },
   { name:'떡볶이', desc:'' }
 ];
-const S = { polls: [], menus: [], sides: [], orders: [], orderWait: null, votes: [], sideFor: null, editMenu: null, editPoll: null, sumTab: 'menu', uid: null, canWrite: null, canEdit: false, got: { polls: false, menus: false }, sel: null, rand: null, optim: null, vp: 0, pemoji: '🍽️', name: '' };
+const S = { polls: [], menus: [], sides: [], orders: [], orderWait: null, votes: [], sideFor: null, editMenu: null, editPoll: null, sumTab: 'menu', uid: null, canWrite: null, canEdit: false, got: { polls: false, menus: false }, sel: null, optim: null, vp: 0, pemoji: '🍽️', name: '' };
 let db = null, user = null, q = Promise.resolve(), toastT, armT;
 
 try { S.name = (localStorage.getItem('dv_name') || '').trim(); } catch(e){}
@@ -492,13 +501,13 @@ function ensureSel(){
   S.sel = (byHash || open || S.polls[S.polls.length - 1] || {}).id || null;
 }
 function selectPoll(id){
-  S.sel = id; S.rand = null; 
+  S.sel = id; 
   history.replaceState(history.state, '', pageHash());
   render();
 }
 window.addEventListener('hashchange', () => {
   let id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch(e){}
-  if (id && id !== S.sel && S.polls.some(p => p.id === id)){ S.sel = id; S.rand = null; render(); }
+  if (id && id !== S.sel && S.polls.some(p => p.id === id)){ S.sel = id; render(); }
 });
 function copyText(text, okMsg){
   const fb = () => {
@@ -774,44 +783,33 @@ function draw(){
     poll.link && /^https?:\/\//i.test(poll.link) ? h('a', { class: 'board', href: poll.link, target: '_blank', rel: 'noopener noreferrer' }, h('span', { class: 'bi' }, '📖'), h('span', { class: 'bt' }, h('b', {}, '메뉴판 보기'), h('small', {}, shortUrl(poll.link)))) : '',
     h('div', { class: 'pacts' }, h('button', { class: 'ghost', onclick: openSummary }, '📋 주문 취합'), h('button', { class: 'ghost', onclick: copyLink }, '🔗 링크 복사')));
 
-  // banner
-  const b = $('#banner'); b.replaceChildren();
-  const top = ranked[0];
-  let label, title, sub;
-  const randL = (S.rand || []).map(id => list.find(o => o.m.id === id)).filter(Boolean);
-  const randM = randL.length ? randL : null;
+  // 주문 받기에서만 맨 위에 모인 개수를 보여 준다 (투표의 1위는 '지금 인기 메뉴'에서 보인다)
+  const b = $('#banner'); b.replaceChildren(); b.hidden = !order;
+  const guideText = closed ? word(poll) + (order ? '이' : '가') + ' 마감됐어요' : list.length ? (order ? '아래에서 먹고 싶은 메뉴를 담아 주세요!' : '아래 카드에서 먹고 싶은 걸 눌러 주세요!') : poll.link ? '메뉴판을 보고 먹고 싶은 메뉴를 올려 주세요!' : '아래에서 먹고 싶은 메뉴를 올려 주세요!';
   if (order){
     const cnt = list.reduce((a, o) => a + o.n, 0), sc = Object.values(sideN).reduce((a, n) => a + n, 0);
-    label = closed ? '최종 주문' : '지금까지 모인 주문';
-    title = cnt || sc ? [cnt ? `메뉴 ${cnt}개` : '', sc ? `사이드 ${sc}개` : ''].filter(Boolean).join(' · ') : '아직 주문이 없어요';
-    sub = cnt || sc ? `${people}명이 담았어요` : closed ? '주문이 마감됐어요' : list.length ? '아래에서 먹고 싶은 메뉴를 담아 주세요!' : poll.link ? '메뉴판을 보고 먹고 싶은 메뉴를 올려 주세요!' : '아래에서 먹고 싶은 메뉴를 올려 주세요!';
+    b.append(h('div', { 'data-k': 'top', class: 't' }, h('small', {}, closed ? '최종 주문' : '지금까지 모인 주문'),
+      h('b', {}, cnt || sc ? [cnt ? `메뉴 ${cnt}개` : '', sc ? `사이드 ${sc}개` : ''].filter(Boolean).join(' · ') : '아직 주문이 없어요'),
+      h('span', {}, cnt || sc ? `${people}명이 담았어요` : guideText),
+      myList() ? h('span', { class: 'mine' }, '내 주문: ' + myList()) : null));
   }
-  else if (randM){ label = `🎲 랜덤 뽑기 결과 (${randM.length}개)`; title = randM.map(o => o.m.name).join('  ·  '); sub = randM.length === 1 ? `${randM[0].want.length}명이 먹고 싶어해요` : '🎲를 누르면 다시 뽑아요'; }
-  else if (top && top.want.length > 0){
-    const ties = ranked.filter(o => o.want.length === top.want.length && o.pass === top.pass);
-    label = (closed ? '최종 ' : '현재 ') + (ties.length > 1 ? `공동 1위 ${ties.length}개` : '1위' + (closed ? '' : ' 후보'));
-    title = ties.slice(0, 3).map(o => o.m.name).join(' · ') + (ties.length > 3 ? ' 외' : '');
-    sub = `${top.want.length}명이 먹고 싶어해요`;
-  } else { label = '현재 1위 후보'; title = '아직 표가 없어요'; sub = closed ? '투표가 마감됐어요' : list.length ? '아래 메뉴 카드에서 먹고 싶은 걸 눌러 주세요!' : poll.link ? '메뉴판을 보고 먹고 싶은 메뉴를 올려 주세요!' : '아래에서 먹고 싶은 메뉴를 올려 주세요!'; }
-  b.append(h('div', { 'data-k': 'top', class: 't' }, h('small', {}, label), h('b', {}, title), h('span', {}, sub),
-    order && myList() ? h('span', { class: 'mine' }, '내 주문: ' + myList()) : null,
-    randM && !order ? h('div', {}, h('button', { class: 'back', onclick: () => { S.rand = null; render(); } }, '투표 1위 보기')) : null));
-  if (list.length && !order) b.append(h('button', { class: 'rbtn', onclick: openRandom }, h('i', {}, '🎲'), '랜덤 뽑기'));
+  $('#rndBtn').hidden = !list.length;
 
   // bars
   const bars = $('#bars'); bars.replaceChildren();
-  const withVotes = ranked.filter(o => o.want.length > 0).slice(0, 3);
-  if (!withVotes.length) bars.append(h('div', { class: 'empty' }, '아직 고른 사람이 없어요.'));
+  const best = ranked.length ? ranked[0].want.length : 0, rankOf = o => 1 + ranked.filter(x => x.want.length > o.want.length).length;
+  const withVotes = ranked.filter((o, i) => o.want.length > 0 && (i < 3 || i < 6 && o.want.length === best)); // 표가 같으면 같은 등수
+  if (!withVotes.length) bars.append(h('div', { class: 'empty' }, '아직 표가 없어요. ' + guideText));
   const denom = Math.max(people, 1);
-  withVotes.forEach((o, i) => bars.append(h('div', { 'data-k': 'b:' + o.m.id, class: 'bar' + (i === 0 ? ' first' : '') },
-    h('div', { class: 'rk' }, ['🥇', '🥈', '🥉'][i] || String(i + 1)),
+  withVotes.forEach((o, i) => bars.append(h('div', { 'data-k': 'b:' + o.m.id, class: 'bar' + (rankOf(o) === 1 ? ' first' : '') },
+    h('div', { class: 'rk' }, ['🥇', '🥈', '🥉'][rankOf(o) - 1] || String(rankOf(o))),
     h('div', { class: 'bd' }, h('div', { class: 'nm' }, o.m.name), h('div', { class: 'tr' }, h('div', { 'data-k': 'f:' + o.m.id, class: 'fl', style: `width:${Math.max(6, Math.round(o.want.length / denom * 100))}%` }))),
     h('div', { 'data-k': 'c:' + o.m.id, class: 'ct' }, String(o.want.length), h('small', {}, '명')))));
 
   // grid
   const g = $('#grid'); g.replaceChildren();
   const mine = myPicks();
-  const leadId = !order && top && top.want.length > 0 ? top.m.id : null;
+  const leads = new Set(order || !best ? [] : list.filter(o => o.want.length === best).map(o => o.m.id));
   if (!S.got.menus) g.append(h('div', { class: 'empty' }, '불러오는 중…'));
   else if (!list.length) g.append(h('div', { class: 'empty', style: 'grid-column:1/-1' }, poll.link ? '메뉴판을 보고 먹고 싶은 메뉴를 올려 주세요!' : '아직 메뉴가 없어요. 첫 메뉴를 올려 보세요!'));
   const sidesAll = curSides();
@@ -821,11 +819,11 @@ function draw(){
     const sides = sidesAll.filter(x => x.menuId === m.id);
     const okLink = m.link && /^https?:\/\//i.test(m.link);
     const n = qty(mine[m.id]), cnt = order ? o.n + '개' : o.want.length + '명';
-    g.append(h('div', { 'data-k': 'm:' + m.id, 'data-m': m.id, class: 'card' + (m.id === leadId ? ' lead1' : '') + (closed ? ' closed' : '') },
+    g.append(h('div', { 'data-k': 'm:' + m.id, 'data-m': m.id, class: 'card' + (leads.has(m.id) ? ' lead1' : '') + (closed ? ' closed' : '') },
       !closed ? h('button', { class: 'icon', 'aria-label': m.name + ' 더보기', onclick: () => openMenuActions(m.id) }) : null,
       h('div', { class: 'nm' }, m.name),
       m.desc || m.byName ? h('div', { class: 'ds' }, [m.desc, m.byName && m.byName + '님이 올림'].filter(Boolean).join(' · ')) : null,
-      h('div', { class: 'votes' }, closed ? null : h('button', { class: 'sadd', 'aria-label': m.name + ' 사이드 추가', onclick: () => openSide(m.id) }, '＋ 사이드'), h('span', { 'data-k': 'n:' + m.id, class: 'num' }, (m.id === leadId ? '1위 ' : '') + cnt)
+      h('div', { class: 'votes' }, closed ? null : h('button', { class: 'sadd', 'aria-label': m.name + ' 사이드 추가', onclick: () => openSide(m.id) }, '＋ 사이드'), h('span', { 'data-k': 'n:' + m.id, class: 'num' }, (leads.has(m.id) ? '1위 ' : '') + cnt)
         , o.want.slice(0, 6).map(x => x.replace(/ /g, '\u00a0')).join(', ') + (o.want.length > 6 ? ` 외 ${o.want.length - 6}명` : '')),
       order
         ? h('button', { 'data-k': 'v:' + m.id, class: 'vb' + (n ? ' on' : ''), onclick: () => openQty(m.id) }, n ? `내 주문 ${n}개` : closed ? '마감' : '담기')
@@ -1095,7 +1093,8 @@ function openRandom(){
 }
 $('#rndCancel').onclick = () => closeLayer(rndBg);
 rndBg.addEventListener('click', e => { if (e.target === rndBg) closeLayer(rndBg); });
-$('#rndGo').onclick = () => {
+$('#rndBtn').onclick = openRandom;
+function drawLots(){
   const { list } = stats();
   const n = Math.min(rndN, list.length); if (!n) return;
   const voted = list.filter(o => o.want.length > 0), useVotes = voted.length >= n;
@@ -1106,9 +1105,15 @@ $('#rndGo').onclick = () => {
     for (; i < pool.length - 1; i++){ r -= pool[i].w; if (r < 0) break; }
     picked.push(pool[i].o.m.id); pool.splice(i, 1);
   }
-  S.rand = picked; closeLayer(rndBg); render();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-};
+  $('#resTitle').textContent = picked.length > 1 ? `🎲 ${picked.length}개를 뽑았어요!` : '🎲 이 메뉴가 뽑혔어요!';
+  $('#picks').replaceChildren(...picked.map(id => h('div', {}, list.find(o => o.m.id === id).m.name)));
+  [...$('#picks').children].forEach((el, i) => move(el, [{ opacity: 0, transform: 'translateY(16px) scale(.9)' }, { opacity: 1, transform: 'none' }], 420, 160 + i * 140));
+  closeLayer(rndBg); openLayer(resBg);
+}
+const resBg = $('#resBg');
+$('#rndGo').onclick = drawLots; $('#resAgain').onclick = drawLots;
+$('#resOk').onclick = () => closeLayer(resBg);
+resBg.addEventListener('click', e => { if (e.target === resBg) closeLayer(resBg); });
 
 function summaryData(){
   const menus = curMenus(), sides = curSides(), order = isOrder(curPoll());
