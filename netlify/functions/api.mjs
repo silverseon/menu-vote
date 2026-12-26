@@ -1,8 +1,8 @@
 import { getStore } from '@netlify/blobs';
 import { createHash } from 'node:crypto';
 
-const COLLECTIONS = ['polls', 'menus', 'sides', 'votes', 'orders'];
-const LIMIT = { polls: 50, menus: 500, sides: 1000, votes: 300 };
+const COLLECTIONS = ['polls', 'menus', 'sides', 'votes', 'orders', 'songs'];
+const LIMIT = { polls: 50, menus: 500, sides: 1000, votes: 300, songs: 3000 };
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
@@ -37,6 +37,7 @@ function clean(col, d) {
     put('name', (v) => str(v, 20)); put('desc', (v) => str(v, 30));
   }
   if (col === 'sides') { put('name', (v) => str(v, 20)); put('menuId', (v) => str(v, 64)); }
+  if (col === 'songs') { put('no', (v) => str(v, 8).replace(/\D/g, '')); put('title', (v) => str(v, 80)); put('singer', (v) => str(v, 80)); put('state', (v) => (['got', 'sung'].includes(v) ? v : '')); put('gotAt', num); put('sungAt', num); }
   if ((has(o, 'name') && !o.name) || (has(o, 'title') && !o.title)) throw new Bad('name');
   return o;
 }
@@ -56,7 +57,7 @@ async function load(store) {
   const { blobs } = await store.list();
   const live = new Set(blobs.map((b) => b.key));
   for (const k of cache.keys()) if (!live.has(k)) cache.delete(k);
-  const state = { polls: {}, menus: {}, sides: {}, votes: {}, orders: {} };
+  const state = { polls: {}, menus: {}, sides: {}, votes: {}, orders: {}, songs: {} };
   const h = createHash('sha256');
   await Promise.all(blobs.map(async ({ key, etag }) => {
     const [col, id] = key.split('/');
@@ -120,6 +121,8 @@ async function apply(store, s, { op, col, id, data, actor }) {
   if (op !== 'delete' && !has(c, id) && Object.keys(c).length >= LIMIT[col]) throw new Bad('full');
   // 투표 마감, 다시 열기, 삭제는 만든 사람(닉네임이 완전히 같은 사람)만. 만든 사람 기록이 없는 투표는 누구나 할 수 있다
   if (col === 'polls' && op !== 'set' && has(c, id) && c[id].byName && personId(c[id].byName) !== personId(actor)) throw new Bad('owner');
+  // 노래 신청 취소는 신청한 사람만
+  if (col === 'songs' && op === 'delete' && has(c, id) && c[id].byName && personId(c[id].byName) !== personId(actor)) throw new Bad('owner');
   if (op === 'delete') {
     const menus = col === 'polls' ? Object.keys(s.menus).filter((m) => s.menus[m].pollId === id) : col === 'menus' ? [id] : [];
     const sides = Object.keys(s.sides).filter((x) => menus.includes(s.sides[x].menuId));
@@ -134,7 +137,7 @@ async function apply(store, s, { op, col, id, data, actor }) {
   }
   if (op !== 'set' || has(c, id)) throw new Bad('op');
   const v = clean(col, data || {});
-  if (col !== 'polls' && !has(s.polls, v.pollId)) throw new Bad('poll');
+  if (col !== 'polls' && col !== 'songs' && !has(s.polls, v.pollId)) throw new Bad('poll');
   if (col === 'sides' && !has(s.menus, v.menuId)) throw new Bad('menu');
   return store.setJSON(key, v);
 }

@@ -156,6 +156,42 @@ b{font-family:var(--point);font-weight:400}
 .card.place{opacity:.35}
 .carry{position:fixed!important;z-index:40;margin:0!important;pointer-events:none;box-shadow:0 14px 34px rgba(12,18,36,.28)!important}
 body.sorting{cursor:grabbing}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--card);box-shadow:var(--shadow);border-radius:18px;padding:5px;margin-bottom:18px}
+.views button{border:0;background:none;border-radius:14px;min-height:50px;padding:0 6px;font-size:18px;color:var(--sub)}
+.views button.on{background:var(--main);color:var(--main-ink)}
+/* 노래 신청 */
+.ask{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:16px}
+.ask h2{font-size:20px;margin:0 0 12px}
+.ask .field,.sheet .pair .field{background:var(--bg);padding:14px 16px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.sheet .pair{margin-top:0}
+.ask .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.ask .acts>*{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:16px;font-family:var(--point);font-size:18px;text-decoration:none;padding:0 6px;border:0}
+.ask .tj{background:var(--soft);color:var(--ink)}
+.ask .send{background:var(--main);color:var(--main-ink)}
+.ask p{color:var(--sub);font-size:15px;line-height:1.5;margin:10px 2px 0}
+.link{border:0;background:none;color:var(--main);font:400 15px var(--body);text-decoration:underline;text-underline-offset:4px;padding:10px 0;white-space:nowrap}
+.songs{display:grid;gap:8px}
+.song{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px}
+.song .row{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:10px;align-items:center}
+.song .no{white-space:nowrap;font-family:var(--point);font-size:21px;line-height:1.1;color:var(--main);text-align:center}
+.song .no.none{white-space:normal;font:400 15px/1.3 var(--body);color:var(--sub)}
+.song .ti{font-family:var(--point);font-size:18px;line-height:1.3}
+.song .si{color:var(--sub);font-size:15px;line-height:1.45;margin-top:2px}
+.st{border-radius:999px;padding:7px 11px;font-size:15px;white-space:nowrap;background:var(--soft);color:var(--sub)}
+.st.got{background:var(--main);color:var(--main-ink)}
+.song .own{display:flex;gap:18px;padding-left:78px}
+.song .own .link{color:var(--sub);padding:8px 0 0}
+.song .mg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:10px}
+.song .mg button{border:0;border-radius:12px;background:var(--soft);min-height:46px;font-size:16px}
+.song .mg button.go{background:var(--main);color:var(--main-ink)}
+.past{margin-top:14px}
+.past summary{font-family:var(--point);font-size:18px;color:var(--sub);padding:12px 4px;cursor:pointer}
+.stat{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;font-size:17px}
+.stat th{font:400 15px var(--body);color:var(--sub);text-align:right;padding:12px 14px 8px}
+.stat td{text-align:right;padding:11px 14px;border-top:1px solid var(--line);font-family:var(--point);white-space:nowrap}
+.stat th:first-child,.stat td:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere}
+.stat .sum td{background:var(--soft)}
 .foot{margin-top:28px;padding-top:22px;border-top:1px solid var(--line);text-align:center}
 .foot .ghost{padding:14px 28px}
 
@@ -241,10 +277,40 @@ body.sorting{cursor:grabbing}
 
 <div class="wrap" id="main" hidden>
   <header class="top">
-    <h1 class="brand"><img src="/character.png" alt="" width="42" height="42">오늘 뭐 먹을까?</h1>
+    <h1 class="brand"><img src="/character.png" alt="" width="42" height="42"><span id="brandText">오늘 뭐 먹을까?</span></h1>
     <button class="mechip" id="changeNick" aria-label="닉네임 변경"><b id="meName"></b><span>변경</span></button>
   </header>
+  <div class="views" id="views" role="tablist">
+    <button id="viewVote" role="tab" aria-controls="voteView">투표 참여하기</button>
+    <button id="viewSong" role="tab" aria-controls="songView">노래 신청하기</button>
+  </div>
   <div class="notice" id="notice"></div>
+  <div class="empty" id="viewWait">불러오는 중…</div>
+
+  <section id="songView" role="tabpanel" aria-labelledby="viewSong" hidden>
+    <form class="ask" id="songForm">
+      <h2>듣고 싶은 노래를 신청해 주세요</h2>
+      <input class="field" type="text" id="rqTitle" maxlength="60" placeholder="노래 제목" aria-label="노래 제목" autocomplete="off">
+      <div class="pair">
+        <input class="field" type="text" id="rqSinger" maxlength="40" placeholder="가수" aria-label="가수" autocomplete="off">
+        <input class="field" type="text" id="rqNo" maxlength="6" inputmode="numeric" placeholder="노래번호" aria-label="태진 노래번호" autocomplete="off">
+      </div>
+      <div class="acts">
+        <a class="tj" id="tjLink" target="_blank" rel="noopener">번호 찾기</a>
+        <button class="send" type="submit" id="rqGo">신청하기</button>
+      </div>
+      <p>번호 찾기를 누르면 태진노래방 검색이 새 창으로 열려요. 적어 둔 내용은 그대로 남아 있어요.</p>
+    </form>
+    <div class="sec"><h2>신청곡 <span id="songCount"></span></h2><button class="link" id="mgBtn"></button></div>
+    <div class="songs" id="songList"></div>
+    <details class="past" id="songPast" hidden><summary id="pastTitle"></summary><div class="songs" id="pastList"></div></details>
+    <div id="statBox" hidden>
+      <div class="sec"><h2>누가 몇 곡 신청했나요?</h2></div>
+      <table class="stat"><thead><tr><th>이름</th><th>신청</th><th>불러주심</th></tr></thead><tbody id="statRows"></tbody></table>
+    </div>
+  </section>
+
+  <section id="voteView" role="tabpanel" aria-labelledby="viewVote" hidden>
 
   <details class="guide">
     <summary>📖 이렇게 쓰세요</summary>
@@ -274,6 +340,19 @@ body.sorting{cursor:grabbing}
     <div class="foot">
       <button class="ghost" id="resetVotes">투표 초기화</button>
     </div>
+  </div>
+  </section>
+</div>
+
+<div class="sheet-bg" id="ownBg">
+  <div class="sheet" role="dialog" aria-label="신청곡 고치기">
+    <h3>신청곡 고치기</h3>
+    <input class="field" type="text" id="ownTitle" maxlength="60" placeholder="노래 제목" aria-label="노래 제목" autocomplete="off">
+    <div class="pair">
+      <input class="field" type="text" id="ownSinger" maxlength="40" placeholder="가수" aria-label="가수" autocomplete="off">
+      <input class="field" type="text" id="ownNo" maxlength="6" inputmode="numeric" placeholder="노래번호" aria-label="태진 노래번호" autocomplete="off">
+    </div>
+    <div class="srow"><button id="ownNoBtn">닫기</button><button class="go" id="ownGo">저장하기</button></div>
   </div>
 </div>
 
@@ -414,7 +493,7 @@ const DEFAULTS = [
   { name:'족발+막국수', desc:'' },
   { name:'떡볶이', desc:'' }
 ];
-const S = { polls: [], menus: [], sides: [], orders: [], orderWait: null, votes: [], sideFor: null, editMenu: null, editPoll: null, sumTab: 'menu', uid: null, canWrite: null, canEdit: false, got: { polls: false, menus: false }, sel: null, optim: null, vp: 0, pemoji: '🍽️', name: '' };
+const S = { polls: [], menus: [], sides: [], orders: [], orderWait: null, songs: [], view: null, scroll: {}, votes: [], sideFor: null, editMenu: null, editPoll: null, sumTab: 'menu', uid: null, canWrite: null, canEdit: false, got: { polls: false, menus: false }, sel: null, optim: null, vp: 0, pemoji: '🍽️', name: '' };
 let db = null, user = null, q = Promise.resolve(), toastT, armT;
 
 try { S.name = (localStorage.getItem('dv_name') || '').trim(); } catch(e){}
@@ -429,7 +508,7 @@ function showNotice(t){ const n = $('#notice'); n.textContent = t; n.style.displ
    창이 떠 있는 동안에만 방문 기록을 한 칸 쌓는다. 뒤로가기를 누르면 그 칸만 빠지면서 창만 닫힌다. */
 let layerPushed = false, layerBacking = false, renaming = false;
 const openLayers = () => [...document.querySelectorAll('.sheet-bg.open')];
-const pageHash = () => location.pathname + location.search + (S.sel ? '#' + S.sel : '');
+const pageHash = () => location.pathname + location.search + (S.view !== 'song' && S.sel ? '#' + S.sel : '');
 function openLayer(el){ el.classList.add('open'); syncLayer(); }
 function closeLayer(el){ el.classList.remove('open'); if (document.activeElement && el.contains(document.activeElement)) document.activeElement.blur(); setTimeout(syncLayer, 0); }
 function syncLayer(){
@@ -474,7 +553,7 @@ function saveNick(){
     askConfirm('고른 메뉴도 옮길까요?', `‘${prev}’ 이름으로 고른 메뉴를 ‘${v}’ 이름으로 옮겨요. 다른 분이 이 휴대폰을 쓰는 거라면 취소를 눌러 주세요.`, '옮기기', () => { saveVote(v, all(true)); saveVote(prev, all(false)); });
   }
   renaming = false; syncLayer();
-  showView(); render(); window.scrollTo(0, 0);
+  showView(); pickView(); render(); if (!prev) window.scrollTo(0, 0);
 }
 $('#nickGo').onclick = saveNick;
 $('#nick').addEventListener('keydown', e => { if (e.key === 'Enter') saveNick(); });
@@ -508,7 +587,7 @@ function selectPoll(id){
 }
 window.addEventListener('hashchange', () => {
   let id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch(e){}
-  if (id && id !== S.sel && S.polls.some(p => p.id === id)){ S.sel = id; render(); }
+  if (id && (id !== S.sel || S.view !== 'vote') && S.polls.some(p => p.id === id)){ S.sel = id; setView('vote'); render(); }
 });
 function copyText(text, okMsg){
   const fb = () => {
@@ -675,7 +754,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let drag = null;
 const running = new Map(); // 움직이는 도중에 다시 그려져도 끊기지 않게 이어 붙인다
 let lastSel = null;
-const slides = k => /^(m:|b:|s:|t:|add$)/.test(k);
+const slides = k => /^(m:|b:|s:|t:|g:|add$)/.test(k);
 const paints = k => /^(v:|p:|t:)/.test(k);
 function move(el, frames, ms, delay = 0){
   if (calm.matches || !el || !el.animate) return null;
@@ -705,10 +784,10 @@ function leave(o){
 }
 function render(){
   if (drag){ drag.dirty = true; return; } // 누르거나 끄는 동안에는 카드를 새로 그리지 않는다
-  if (calm.matches || document.hidden || $('#main').hidden) { draw(); lastSel = S.sel; return; }
+  if (calm.matches || document.hidden || $('#main').hidden || !S.view) { draw(); drawSongs(); lastSel = S.sel; return; }
   const old = snap(), tabsX = $('#tabs').scrollLeft;
-  draw();
-  $('#tabs').scrollLeft = tabsX;
+  draw(); drawSongs();
+  if (S.view === 'vote') $('#tabs').scrollLeft = tabsX;
   const now = performance.now(), els = new Map([...document.querySelectorAll('#main [data-k]')].map(el => [el.dataset.k, el]));
   const switched = lastSel !== S.sel; lastSel = S.sel;
   for (const [id, a] of running){
@@ -741,7 +820,7 @@ function render(){
     if ((k[0] === 'n' || k[0] === 'c') && o.text !== el.textContent) moveKey(el, 'pop', [{ scale: 1.35 }, { scale: 1 }], 420);
     if (k === 'top' && o.text !== el.textContent) moveKey(el, 'in', [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 380);
   });
-  if (!switched) old.forEach((o, k) => { if (/^(m|s|b):/.test(k) && !els.has(k) && o.r.width && o.r.bottom > 0 && o.r.top < innerHeight) leave(o); });
+  if (!switched) old.forEach((o, k) => { if (/^(m|s|b|g):/.test(k) && !els.has(k) && o.r.width && o.r.bottom > 0 && o.r.top < innerHeight) leave(o); });
 }
 
 /* ---------- render ---------- */
@@ -1244,22 +1323,132 @@ const API = (() => {
   return api;
 })();
 
+/* ---------- 투표 / 노래 신청 탭 ----------
+   두 화면을 지우지 않고 가려만 두어서, 돌아오면 고른 것과 적던 것, 보던 위치가 그대로 있다. */
+let tabsLeft = 0;
+const startHash = (() => { try { return decodeURIComponent(location.hash.slice(1)); } catch(e){ return ''; } })();
+function setView(v){
+  if (S.view === v) return;
+  if (S.view){ S.scroll[S.view] = scrollY; if (S.view === 'vote'){ flushQty(); tabsLeft = $('#tabs').scrollLeft; } if (document.activeElement) document.activeElement.blur(); }
+  const first = !S.view; S.view = v;
+  $('#viewWait').hidden = true; $('#voteView').hidden = v !== 'vote'; $('#songView').hidden = v !== 'song';
+  [['#viewVote', 'vote'], ['#viewSong', 'song']].forEach(([id, k]) => { $(id).classList.toggle('on', v === k); $(id).setAttribute('aria-selected', String(v === k)); });
+  $('#brandText').textContent = v === 'song' ? '오늘 뭐 들을까?' : '오늘 뭐 먹을까?';
+  if (v === 'vote') $('#tabs').scrollLeft = tabsLeft;
+  history.replaceState(history.state, '', pageHash());
+  scrollTo(0, S.scroll[v] || 0);
+  if (!first) move(v === 'vote' ? $('#voteView') : $('#songView'), [{ opacity: 0, transform: `translateX(${v === 'song' ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], 320);
+}
+$('#viewVote').onclick = () => setView('vote'); $('#viewSong').onclick = () => setView('song');
+// 들어올 때 한 번만 정한다: 진행 중인 투표가 있거나 투표 링크로 왔으면 투표, 아니면 노래 신청
+function pickView(){
+  if (S.view || !S.name.trim() || !S.got.polls) return;
+  setView(S.polls.some(p => !p.closed || p.id === startHash) ? 'vote' : 'song');
+}
+
+/* ---------- 노래 신청 ----------
+   신청함('') → 접수됨('got') → 불러주셨어요('sung'). 신청 기록은 지우지 않고 쌓아서 사람별로 센다. */
+let songSig = '', managing = false, editing = null;
+try { managing = localStorage.getItem('dv_manage') === '1'; } catch(e){}
+const plain = v => (v || '').toLowerCase().replace(/\s/g, '');
+const sameSong = (a, b) => a.no && b.no ? a.no === b.no : plain(a.title) === plain(b.title) && (!a.singer || !b.singer || plain(a.singer) === plain(b.singer));
+const ST = { '': '신청함', got: '접수됨', sung: '불러주셨어요' };
+const day = ms => { const d = new Date(ms); return ms ? `${d.getMonth() + 1}월 ${d.getDate()}일` : ''; };
+function songCard(x){
+  const mine = sameName(x.byName, S.name), st = x.state || '';
+  return h('div', { 'data-k': 'g:' + x.id, class: 'song' },
+    h('div', { class: 'row' },
+      h('div', { class: 'no' + (x.no ? '' : ' none') }, x.no || '번호 없음'),
+      h('div', {}, h('div', { class: 'ti' }, x.title), x.singer ? h('div', { class: 'si' }, x.singer) : null, h('div', { class: 'si' }, [x.byName + '님', day(x.ord)].filter(Boolean).join(' · '))),
+      h('span', { class: 'st ' + st }, ST[st])),
+    st !== 'sung' && (mine || managing) ? h('div', { class: 'own' }, h('button', { class: 'link', onclick: () => editSong(x) }, '고치기'), mine ? h('button', { class: 'link', onclick: () => cancelSong(x) }, '신청 취소') : null) : null,
+    managing ? h('div', { class: 'mg' }, ...(st === '' ? [h('button', { class: 'go', onclick: () => markSong(x, 'got') }, '접수하기'), h('button', { onclick: () => markSong(x, 'sung') }, '불러주셨어요')]
+      : st === 'got' ? [h('button', { onclick: () => markSong(x, '') }, '접수 되돌리기'), h('button', { class: 'go', onclick: () => markSong(x, 'sung') }, '불러주셨어요')]
+      : [h('button', { onclick: () => markSong(x, 'got') }, '되돌리기')])) : null);
+}
+function drawSongs(){
+  const sig = JSON.stringify([S.songs, S.name, S.got.songs, managing]);
+  if (sig === songSig) return; songSig = sig; // 바뀐 게 없으면 다시 그리지 않아서 누르던 버튼이 사라지지 않는다
+  const wait = S.songs.filter(x => x.state !== 'sung'), past = S.songs.filter(x => x.state === 'sung').sort((a, b) => (b.sungAt || 0) - (a.sungAt || 0));
+  $('#songCount').textContent = wait.length ? wait.length + '곡' : '';
+  $('#mgBtn').textContent = managing ? '접수 관리 끝내기' : '접수 관리';
+  $('#songList').replaceChildren(...(wait.length ? wait.map(songCard) : [h('div', { class: 'empty' }, !S.got.songs ? '불러오는 중…' : past.length ? '신청한 노래를 모두 불러주셨어요!' : '아직 신청한 노래가 없어요. 첫 곡을 신청해 주세요!')]));
+  $('#songPast').hidden = !past.length; $('#pastTitle').textContent = `불러주신 노래 ${past.length}곡`;
+  $('#pastList').replaceChildren(...past.map(songCard));
+  const by = new Map();
+  S.songs.forEach(x => { const n = (x.byName || '').trim(), c = by.get(n) || { n, all: 0, sung: 0 }; c.all++; if (x.state === 'sung') c.sung++; by.set(n, c); });
+  const row = (n, all, sung, cls) => h('tr', { class: cls }, h('td', {}, n), h('td', {}, all + '곡'), h('td', {}, sung + '곡'));
+  $('#statBox').hidden = !S.songs.length;
+  $('#statRows').replaceChildren(row('모두', S.songs.length, past.length, 'sum'), ...[...by.values()].sort((a, b) => b.all - a.all || b.sung - a.sung || a.n.localeCompare(b.n, 'ko')).map(c => row(c.n, c.all, c.sung, '')));
+}
+// 적은 제목(없으면 가수)으로 태진 공식 검색 화면을 연다
+function tjUrl(){
+  const t = $('#rqTitle').value.trim(), w = $('#rqSinger').value.trim();
+  $('#tjLink').href = 'https://www.tjmedia.com/song/accompaniment_search' + (t || w ? `?pageNo=1&pageRowCnt=15&strSotrGubun=ASC&strSortType=&nationType=&strType=${t ? 1 : 2}&searchTxt=${encodeURIComponent(t || w)}` : '');
+}
+['#rqTitle', '#rqSinger'].forEach(i => $(i).addEventListener('input', tjUrl)); tjUrl();
+const digits = v => v.replace(/\D/g, '');
+['#rqNo', '#ownNo'].forEach(i => $(i).addEventListener('input', () => { const v = digits($(i).value); if (v !== $(i).value) $(i).value = v; }));
+const songFail = () => toast('저장하지 못했어요. 인터넷 연결을 확인해 주세요');
+let asking = false;
+$('#songForm').onsubmit = e => {
+  e.preventDefault();
+  if (!S.name.trim()) return nudge();
+  const x = { title: $('#rqTitle').value.trim(), singer: $('#rqSinger').value.trim(), no: digits($('#rqNo').value) };
+  if (!x.title) { toast('노래 제목을 적어 주세요'); return $('#rqTitle').focus(); }
+  if (document.activeElement) document.activeElement.blur();
+  const dup = S.songs.filter(y => y.state !== 'sung' && sameSong(x, y));
+  if (dup.some(y => sameName(y.byName, S.name))) return toast('이미 신청하신 노래예요');
+  const why = [dup.length ? `${dup[0].byName}님도 신청한 노래예요.` : '', x.no ? '' : '노래번호가 비어 있어요. 나중에 고치기에서 넣을 수 있어요.'].filter(Boolean);
+  if (why.length) return askConfirm('이대로 신청할까요?', why.join(' '), '신청하기', () => sendSong(x));
+  sendSong(x);
+};
+async function sendSong(x){
+  if (asking) return; asking = true;
+  try {
+    await db.collection('songs').doc().set({ ...x, byName: S.name.trim(), ord: Date.now(), state: '' });
+    ['#rqTitle', '#rqSinger', '#rqNo'].forEach(i => { $(i).value = ''; }); tjUrl(); toast('신청했어요');
+  } catch(e){ songFail(); }
+  asking = false;
+}
+function markSong(x, state){
+  db.doc('songs/' + x.id).update({ state, ...(state === 'sung' ? { sungAt: Date.now() } : state === 'got' && !x.gotAt ? { gotAt: Date.now() } : {}) })
+    .then(() => toast(state === 'sung' ? '불러주신 노래로 옮겼어요' : state === 'got' && x.state !== 'sung' ? '접수했어요' : '되돌렸어요')).catch(songFail);
+}
+function cancelSong(x){ askConfirm('신청을 취소할까요?', `‘${x.title}’ 신청이 목록과 신청 곡 수에서 빠져요.`, '취소하기', () => db.doc('songs/' + x.id).delete().catch(songFail)); }
+$('#mgBtn').onclick = () => {
+  const set = v => { managing = v; try { localStorage.setItem('dv_manage', v ? '1' : ''); } catch(e){} render(); };
+  if (managing) return set(false);
+  askConfirm('접수 관리를 켤까요?', '신청곡을 접수하고, 불러주신 노래를 표시하는 분만 켜 주세요.', '켜기', () => set(true));
+};
+const ownBg = $('#ownBg');
+function editSong(x){ editing = x.id; $('#ownTitle').value = x.title; $('#ownSinger').value = x.singer || ''; $('#ownNo').value = x.no || ''; openLayer(ownBg); }
+$('#ownNoBtn').onclick = () => closeLayer(ownBg);
+ownBg.addEventListener('click', e => { if (e.target === ownBg) closeLayer(ownBg); });
+$('#ownGo').onclick = async () => {
+  const title = $('#ownTitle').value.trim(); if (!title) return toast('노래 제목을 적어 주세요');
+  const b = $('#ownGo'); if (b.disabled) return; b.disabled = true;
+  try { await db.doc('songs/' + editing).update({ title, singer: $('#ownSinger').value.trim(), no: digits($('#ownNo').value) }); closeLayer(ownBg); toast('고쳤어요'); } catch(e){ songFail(); }
+  b.disabled = false;
+};
+
 /* ---------- boot ---------- */
 (async () => {
   showView();
   render();
   db = API; S.canWrite = true;
-  const slow = setTimeout(() => { if (!S.got.polls) showNotice('데이터를 아직 불러오지 못했어요. 네트워크를 확인해 주세요.'); }, 10000);
+  const slow = setTimeout(() => { if (!S.got.polls) { showNotice('데이터를 아직 불러오지 못했어요. 네트워크를 확인해 주세요.'); if (!S.view) setView('song'); } }, 10000);
   db.collection('polls').orderBy('ord').onSnapshot(snap => {
     S.polls = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     if (!snap.metadata.fromCache || S.polls.length){ S.got.polls = true; clearTimeout(slow); if (S.canWrite !== false) showNotice(''); }
-    render();
+    pickView(); render();
   }, () => showNotice('투표 목록을 불러오지 못했어요.'));
   db.collection('menus').orderBy('ord').onSnapshot(snap => {
     S.menus = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     if (!snap.metadata.fromCache || S.menus.length) S.got.menus = true;
     render();
   }, () => {});
+  db.collection('songs').orderBy('ord').onSnapshot(snap => { S.songs = snap.docs.map(d => ({ id: d.id, ...d.data() })); S.got.songs = true; render(); });
   db.collection('orders').onSnapshot(snap => { S.orders = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
   db.collection('sides').orderBy('ord').onSnapshot(snap => {
     S.sides = snap.docs.map(d => ({ id: d.id, ...d.data() }));
