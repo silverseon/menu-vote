@@ -171,7 +171,6 @@ body.sorting{cursor:grabbing}
 .ask .send{background:var(--main);color:var(--main-ink)}
 .ask p{color:var(--sub);font-size:15px;line-height:1.5;margin:10px 2px 0}
 .link{border:0;background:none;color:var(--main);font:400 15px var(--body);text-decoration:underline;text-underline-offset:4px;padding:10px 0;white-space:nowrap}
-.mysum{color:var(--sub);font-size:15px;margin:-4px 2px 12px}
 .songs{display:grid;gap:8px}
 .song{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px}
 .song .row{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:10px;align-items:center}
@@ -303,7 +302,6 @@ body.sorting{cursor:grabbing}
       <p>번호 찾기를 누르면 태진노래방 검색이 새 창으로 열려요. 적어 둔 내용은 그대로 남아 있어요.</p>
     </form>
     <div class="sec"><h2><span id="songHead">내 신청곡</span> <span id="songCount"></span></h2><button class="link" id="mgBtn" hidden></button></div>
-    <p class="mysum" id="mySum" hidden></p>
     <div class="songs" id="songList"></div>
     <details class="past" id="songPast" hidden><summary id="pastTitle"></summary><div class="songs" id="pastList"></div></details>
     <div id="statBox" hidden>
@@ -1378,7 +1376,7 @@ function songCard(x){
       h('div', { class: 'no' + (x.no ? '' : ' none') }, x.no || '번호 없음'),
       h('div', {}, h('div', { class: 'ti' }, x.title), x.singer ? h('div', { class: 'si' }, x.singer) : null, h('div', { class: 'si' }, [boss && x.byName + '님', day(x.ord)].filter(Boolean).join(' · '))),
       h('span', { class: 'st ' + st }, ST[st])),
-    st !== 'sung' && (mine || boss) ? h('div', { class: 'own' }, h('button', { class: 'link', onclick: () => editSong(x) }, '고치기'), mine ? h('button', { class: 'link', onclick: () => cancelSong(x) }, '신청 취소') : null) : null,
+    (boss ? st !== 'sung' : mine && !st) ? h('div', { class: 'own' }, h('button', { class: 'link', onclick: () => editSong(x) }, '고치기'), mine && !st ? h('button', { class: 'link', onclick: () => cancelSong(x) }, '신청 취소') : null) : null,
     boss ? h('div', { class: 'mg' }, ...(st === '' ? [h('button', { class: 'go', onclick: () => markSong(x, 'got') }, '접수하기'), h('button', { onclick: () => markSong(x, 'sung') }, '불러주셨어요')]
       : st === 'got' ? [h('button', { onclick: () => markSong(x, '') }, '접수 되돌리기'), h('button', { class: 'go', onclick: () => markSong(x, 'sung') }, '불러주셨어요')]
       : [h('button', { onclick: () => markSong(x, 'got') }, '되돌리기')])) : null);
@@ -1386,13 +1384,12 @@ function songCard(x){
 function drawSongs(){
   const sig = JSON.stringify([S.songs, S.name, S.got.songs, managing, S.admin]);
   if (sig === songSig) return; songSig = sig; // 바뀐 게 없으면 다시 그리지 않아서 누르던 버튼이 사라지지 않는다
-  const boss = bossOn(), list = boss ? S.songs : S.songs.filter(x => sameName(x.byName, S.name));
+  const boss = bossOn(), list = boss ? S.songs : S.songs.filter(x => sameName(x.byName, S.name)).map(x => ({ ...x, state: x.state ? 'got' : '' })); // 불러주셨는지는 전체 현황에서만 보인다
   const wait = list.filter(x => x.state !== 'sung'), past = list.filter(x => x.state === 'sung').sort((a, b) => (b.sungAt || 0) - (a.sungAt || 0));
   $('#songCount').textContent = wait.length ? wait.length + '곡' : '';
   $('#songHead').textContent = boss ? '모든 신청곡' : '내 신청곡';
   $('#mgBtn').hidden = !S.admin; $('#mgBtn').textContent = boss ? '내 신청만 보기' : '전체 현황 보기'; $('#passBtn').hidden = !boss;
-  $('#mySum').hidden = boss || !list.length; $('#mySum').textContent = `지금까지 ${list.length}곡 신청했고, ${past.length}곡 불러주셨어요.`;
-  $('#songList').replaceChildren(...(wait.length ? wait.map(songCard) : [h('div', { class: 'empty' }, !S.got.songs ? '불러오는 중…' : past.length ? '신청한 노래를 모두 불러주셨어요!' : '아직 신청한 노래가 없어요. 첫 곡을 신청해 주세요!')]));
+  $('#songList').replaceChildren(...(wait.length ? wait.map(songCard) : [h('div', { class: 'empty' }, !S.got.songs ? '불러오는 중…' : past.length ? '남은 신청곡이 없어요.' : '아직 신청한 노래가 없어요. 첫 곡을 신청해 주세요!')]));
   $('#songPast').hidden = !past.length; $('#pastTitle').textContent = `불러주신 노래 ${past.length}곡`;
   $('#pastList').replaceChildren(...past.map(songCard));
   const by = new Map();
@@ -1417,8 +1414,10 @@ $('#songForm').onsubmit = e => {
   const x = { title: $('#rqTitle').value.trim(), singer: $('#rqSinger').value.trim(), no: digits($('#rqNo').value) };
   if (!x.title) { toast('노래 제목을 적어 주세요'); return $('#rqTitle').focus(); }
   if (document.activeElement) document.activeElement.blur();
-  if (S.songs.some(y => y.state !== 'sung' && sameName(y.byName, S.name) && sameSong(x, y))) return toast('이미 신청하신 노래예요');
-  if (!x.no) return askConfirm('번호 없이 신청할까요?', '노래번호가 비어 있어요. 나중에 고치기에서 넣을 수 있어요.', '신청하기', () => sendSong(x));
+  const again = S.songs.filter(y => sameName(y.byName, S.name) && sameSong(x, y));
+  if (again.some(y => !y.state)) return toast('이미 신청하신 노래예요');
+  const why = [again.length ? '전에 신청하신 적이 있는 노래예요.' : '', x.no ? '' : '노래번호가 비어 있어요. 접수되기 전까지 고치기에서 넣을 수 있어요.'].filter(Boolean);
+  if (why.length) return askConfirm(again.length ? '한 번 더 신청할까요?' : '번호 없이 신청할까요?', why.join(' '), '신청하기', () => sendSong(x));
   sendSong(x);
 };
 async function sendSong(x){

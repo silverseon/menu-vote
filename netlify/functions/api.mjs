@@ -133,9 +133,10 @@ async function viewer(store, req, actor) {
   return who;
 }
 
-// 다른 사람의 신청곡은 화면에서 가리는 게 아니라 아예 보내지 않는다
+// 다른 사람의 신청곡은 화면에서 가리는 게 아니라 아예 보내지 않는다. 불러주셨는지도 운영자만 알 수 있게, 신청자에게는 접수됨으로만 보낸다
+const forOwner = ({ gotAt, sungAt, ...x }) => ({ ...x, state: x.state ? 'got' : '' });
 function viewFor(who, { rev, state }) {
-  const songs = who.admin === 'open' ? state.songs : Object.fromEntries(Object.entries(state.songs).filter(([, x]) => who.id && personId(x.byName) === who.id));
+  const songs = who.admin === 'open' ? state.songs : Object.fromEntries(Object.entries(state.songs).filter(([, x]) => who.id && personId(x.byName) === who.id).map(([id, x]) => [id, forOwner(x)]));
   return { rev: `${rev}-${sha(who.id + who.admin).slice(0, 8)}`, admin: who.admin, state: { ...state, songs } };
 }
 
@@ -175,7 +176,7 @@ async function apply(store, s, { op, col, id, data, actor }, who) {
       const mine = personId(c[id].byName) === who.id;
       if (op === 'delete' ? !mine : !mine && !boss) throw new Bad('owner');
       if (!boss) {
-        if (c[id].state === 'sung') throw new Bad('sung');
+        if (c[id].state) throw new Bad('got'); // 접수된 뒤에는 신청자가 고치거나 취소할 수 없다
         data = Object.fromEntries(Object.entries(data || {}).filter(([k]) => ['title', 'singer', 'no'].includes(k)));
       }
     }
