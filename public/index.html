@@ -323,7 +323,7 @@ body.sorting{cursor:grabbing}
     <div class="sec"><h2><span id="songHead">내 신청곡</span> <span id="songCount"></span></h2><button class="link" id="mgBtn" hidden></button></div>
     <div class="tabs" id="roundTabs" hidden></div>
     <div class="songs" id="songList"></div>
-    <details class="past" id="songPast" hidden><summary id="pastTitle"></summary><div class="songs" id="pastList"></div></details>
+    <details class="past" id="songPast" open hidden><summary id="pastTitle"></summary><div class="songs" id="pastList"></div></details>
     <div id="statBox" hidden>
       <div class="sec"><h2>누가 몇 곡 신청했나요?</h2></div>
       <table class="stat"><thead><tr><th>이름</th><th>신청</th><th>불러주심</th></tr></thead><tbody id="statRows"></tbody></table>
@@ -579,7 +579,7 @@ const voteOf = name => S.votes.find(v => sameName(v.name, name));
 function saveNick(){
   const v = $('#nick').value.trim().slice(0, 12);
   if (!v){ const i = $('#nick'); i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake'); i.focus(); return; }
-  const prev = S.name; S.name = v; if (prev !== v) S.admin = '';
+  const prev = S.name; S.name = v; if (prev && prev !== v){ S.admin = ''; managing = false; try { localStorage.setItem('dv_manage', ''); } catch(e){} } // 이름을 바꾸면 전체 현황이 아니라 그 사람의 신청부터 보여 준다
   try { localStorage.setItem('dv_name', v); } catch(e){}
   flushQty(); S.optim = null;
   const old = prev && !sameName(prev, v) ? voteOf(prev) : null, has = x => !!x && Object.keys(x.picks || {}).length > 0;
