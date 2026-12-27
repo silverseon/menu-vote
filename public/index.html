@@ -78,7 +78,7 @@ b{font-family:var(--point);font-weight:400}
 .mechip b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mechip span{flex:none;color:var(--sub);font:400 15px var(--body)}
 .notice{background:var(--soft);border-radius:16px;padding:14px 18px;margin-bottom:16px;display:none}
-.guide{background:var(--card);box-shadow:var(--shadow);border-radius:18px;margin-bottom:28px;interpolate-size:allow-keywords}
+.guide{background:var(--card);box-shadow:var(--shadow);border-radius:18px;margin-top:14px;interpolate-size:allow-keywords}
 .guide summary{display:flex;align-items:center;justify-content:space-between;font-family:var(--point);font-size:17px;padding:16px 20px;cursor:pointer;list-style:none}
 .guide summary::-webkit-details-marker{display:none}
 .guide summary::after{content:"";width:9px;height:9px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .25s}
@@ -104,21 +104,19 @@ b{font-family:var(--point);font-weight:400}
 .icon{flex:none;margin-left:auto;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--sub);display:grid;place-items:center}
 .icon:active{background:var(--soft)}
 .icon::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;box-shadow:-7px 0,7px 0}
-.by{color:var(--sub);font-size:15px;margin-top:4px}
-.board{display:flex;align-items:center;gap:14px;margin-top:16px;background:var(--card);box-shadow:var(--shadow);border-radius:18px;padding:14px 18px;color:inherit;text-decoration:none;transition:transform .18s ease}
-.board:active{transform:scale(.98)}
-.board .bi{flex:none;font-size:26px;line-height:1}
-.board .bt{flex:1;min-width:0}
-.board b{display:block;font-size:18px;line-height:1.35}
-.board small{display:block;font-size:15px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.board::after{content:"";flex:none;width:9px;height:9px;border:solid var(--sub);border-width:2px 2px 0 0;transform:rotate(45deg)}
-.pacts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.by{color:var(--sub);font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptitle{flex-wrap:wrap;gap:6px 9px;position:relative;padding-right:48px;min-height:44px}
+.ptitle .icon{position:absolute;right:0;top:0}
+.pacts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:14px 0 0}
+.pacts>*{display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:0 8px;border:0;border-radius:14px;background:var(--card);box-shadow:var(--shadow);color:var(--ink);font-family:var(--point);font-size:17px;text-decoration:none;text-align:center}
+.pacts b{color:var(--main)}
+.myorder{margin:12px 2px 0;font-size:16px;color:var(--sub);line-height:1.5}
+.myorder b{font-weight:400;font-family:var(--point);color:var(--ink)}
+.ptitle.dup h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin-top:26px}
+.tools .link{color:var(--sub);font-size:16px;min-height:48px}
+#noPoll .bigbtn{margin-top:14px}
 .ghost{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px 12px;font-size:17px}
-.banner{background:var(--main);color:var(--main-ink);border-radius:20px;padding:18px 20px;display:flex;gap:16px;align-items:center;box-shadow:0 10px 26px rgba(31,60,136,.22)}
-.banner .t{flex:1;min-width:0}
-.banner small{display:block;font-size:15px;opacity:.85}
-.banner b{display:block;font-size:25px;line-height:1.3;margin:2px 0 3px}
-.banner span{display:block;font-size:16px;opacity:.9}
 .rbtn{flex:none;align-self:center;margin-left:auto;border:1.5px solid var(--line);background:var(--card);border-radius:12px;min-height:42px;padding:0 13px;font-size:16px}
 .picks{margin:16px 0 20px;max-height:52vh;overflow:auto}
 .picks div{background:var(--soft);border-radius:16px;padding:16px 14px;text-align:center;font-family:var(--point);font-size:22px;line-height:1.3}
@@ -148,8 +146,8 @@ b{font-family:var(--point);font-weight:400}
 .card .nm{font-family:var(--point);font-size:18px;line-height:1.25;padding-right:30px}
 .card .ds{color:var(--sub);font-size:15px;line-height:1.35;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .votes{margin:3px 0 7px;font-size:15px;line-height:1.4;color:var(--sub);display:flow-root}
-.votes .sadd{position:relative;float:right;min-height:32px;height:32px;margin:0 -4px 0 6px;padding:0 8px}
-.sadd::after{content:'';position:absolute;inset:-5px -4px -7px}
+.sadd{position:relative}
+.sadd::after{content:'';position:absolute;inset:-4px -3px -6px}
 .num{display:inline-block;line-height:32px;font-family:var(--point);font-size:16px;color:var(--main);margin-right:3px}
 .vb{margin-top:auto;border:0;background:var(--soft);border-radius:12px;padding:0 4px;min-height:44px;font-size:17px;white-space:nowrap}
 .vb.on{background:var(--main);color:var(--main-ink)}
@@ -225,8 +223,6 @@ body.sorting{cursor:grabbing}
 .stat td{text-align:right;padding:11px 14px;border-top:1px solid var(--line);font-family:var(--point);white-space:nowrap}
 .stat th:first-child,.stat td:first-child{text-align:left;white-space:normal;overflow-wrap:anywhere}
 .stat .sum td{background:var(--soft)}
-.foot{margin-top:28px;padding-top:22px;border-top:1px solid var(--line);text-align:center}
-.foot .ghost{padding:14px 28px}
 
 /* 주문 받기: 수량 */
 .qrow{background:var(--bg);border-radius:20px;padding:18px;margin-bottom:12px}
@@ -357,24 +353,11 @@ body.sorting{cursor:grabbing}
 
   <section id="voteView" role="tabpanel" aria-labelledby="viewVote" hidden>
 
-  <details class="guide">
-    <summary>📖 이렇게 쓰세요</summary>
-    <ol>
-      <li>먹고 싶은 메뉴의 <b>먹고 싶어요</b>를 눌러요. 한 번 더 누르면 취소돼요.</li>
-      <li><b>주문 받기</b>에서는 <b>담기</b>를 누르고 <b>1개 추가, 1개 빼기</b>로 개수를 맞춘 다음 <b>완료</b>를 눌러요.</li>
-      <li>사이드도 먹고 싶으면 <b>＋ 사이드</b>를 누르거나, 이미 올라온 사이드 이름을 눌러요.</li>
-      <li><b>가게 정보</b>가 있으면 눌러서 메뉴판을 볼 수 있어요.</li>
-      <li>메뉴나 사이드를 고치거나 지우려면 카드 오른쪽 위의 <b>점 세 개</b>를 눌러요.</li>
-      <li>카드를 <b>꾹 누른 채 끌면</b> 순서를 바꿀 수 있어요. 모두에게 같은 순서로 보여요.</li>
-    </ol>
-  </details>
-
   <div class="tabs" id="tabs"></div>
-  <div class="panel" id="noPoll" hidden><div class="empty" id="noPollMsg"></div></div>
+  <div class="panel" id="noPoll" hidden><div class="empty" id="noPollMsg"></div><button class="bigbtn" id="newPoll2">새 투표 만들기</button></div>
 
   <div id="pollBody" hidden>
     <div id="phead"></div>
-    <div class="banner" id="banner"></div>
 
     <div id="popular"><div class="sec"><h2>🔥 지금 인기 메뉴</h2><button class="rbtn" id="rndBtn">🎲 랜덤 뽑기</button></div>
     <div class="panel"><div class="bars" id="bars"></div></div></div>
@@ -382,10 +365,24 @@ body.sorting{cursor:grabbing}
     <div class="sec"><h2 id="gridTitle">메뉴 고르기</h2><small id="mcount"></small></div>
     <div class="grid" id="grid"></div>
 
-    <div class="foot">
-      <button class="ghost" id="resetVotes">투표 초기화</button>
+    <div class="tools">
+      <button class="link" id="sumLink">주문 취합</button>
+      <button class="link" id="copyLink">링크 복사</button>
+      <button class="link" id="newPoll">새 투표</button>
+      <button class="link" id="resetVotes">투표 초기화</button>
     </div>
   </div>
+  <details class="guide">
+    <summary>📖 이렇게 쓰세요</summary>
+    <ol>
+      <li>먹고 싶은 메뉴의 <b>먹고 싶어요</b>를 눌러요. 한 번 더 누르면 취소돼요.</li>
+      <li><b>주문 받기</b>에서는 <b>담기</b>를 누르고 <b>1개 추가, 1개 빼기</b>로 개수를 맞춘 다음 <b>완료</b>를 눌러요.</li>
+      <li>사이드도 먹고 싶으면 메뉴를 고른 다음 <b>＋ 사이드</b>를 누르거나, 이미 올라온 사이드 이름을 눌러요.</li>
+      <li><b>가게 정보</b>가 있으면 눌러서 메뉴판을 볼 수 있어요.</li>
+      <li>메뉴나 사이드를 고치거나 지우려면 카드 오른쪽 위의 <b>점 세 개</b>를 눌러요.</li>
+      <li>카드를 <b>꾹 누른 채 끌면</b> 순서를 바꿀 수 있어요. 모두에게 같은 순서로 보여요.</li>
+    </ol>
+  </details>
   </section>
 </div>
 
@@ -487,6 +484,7 @@ body.sorting{cursor:grabbing}
   <div class="sheet" role="dialog" aria-label="메뉴 더보기">
     <h3 id="actTitle"></h3>
     <div class="opts">
+      <button class="opt" id="actSide">사이드 올리기</button>
       <button class="opt" id="actEdit">메뉴 수정하기</button>
       <button class="opt" id="actFirst">맨 앞으로 옮기기</button>
       <div id="actSides"></div>
@@ -921,13 +919,13 @@ function draw(){
   const tabs = $('#tabs'); tabs.replaceChildren();
   [...S.polls].reverse().forEach(p => tabs.append(h('button', { 'data-k': 't:' + p.id, class: 'tab' + (p.id === S.sel ? ' on' : ''), onclick: () => selectPoll(p.id) },
     (p.emoji || '🍽️') + ' ' + p.title, p.closed ? h('i', {}, '마감') : null)));
-  if (db && S.canWrite !== false) tabs.append(h('button', { class: 'tab plus', onclick: () => openPollSheet() }, '＋ 새로 만들기'));
-  tabs.hidden = !tabs.childNodes.length;
+  tabs.hidden = S.polls.length < 2; // 하나뿐이면 아래 제목으로 충분하다
+  $('#newPoll2').hidden = !S.got.polls;
 
   $('#noPoll').hidden = !!poll || !db;
   $('#pollBody').hidden = !poll;
   if (!poll){
-    $('#noPollMsg').textContent = !S.got.polls ? '불러오는 중…' : '아직 열린 투표가 없어요. 위의 ＋ 새로 만들기로 시작해 보세요.';
+    $('#noPollMsg').textContent = !S.got.polls ? '불러오는 중…' : '아직 열린 투표가 없어요.';
     return;
   }
 
@@ -937,27 +935,21 @@ function draw(){
   $('#gridTitle').textContent = order ? '메뉴 담기' : '메뉴 고르기';
   $('#resetVotes').textContent = word(poll) + ' 초기화';
   const ranked = [...list].sort((a, b) => b.want.length - a.want.length || a.pass - b.pass || a.m.ord - b.m.ord);
-  $('#mcount').textContent = S.got.menus ? `${list.length}개` + (!closed && list.length > 1 ? ' · 꾹 눌러 끌면 순서가 바뀌어요' : '') : '';
+  $('#mcount').textContent = S.got.menus ? `${list.length}개` : '';
 
   // poll head
-  const ph = $('#phead'); ph.replaceChildren();
-  ph.append(
-    h('div', { class: 'ptitle' }, h('h2', {}, (poll.emoji || '🍽️') + ' ' + poll.title), h('span', { class: 'pill' + (closed ? '' : ' open') }, closed ? '마감' : order ? '주문 받는 중' : '진행 중'),
+  const total = list.reduce((a, o) => a + o.n, 0) + Object.values(sideN).reduce((a, n) => a + n, 0);
+  const guideText = closed ? word(poll) + (order ? '이' : '가') + ' 마감됐어요' : list.length ? '아래 카드에서 먹고 싶은 걸 눌러 주세요!' : poll.link ? '메뉴판을 보고 먹고 싶은 메뉴를 올려 주세요!' : '아래에서 먹고 싶은 메뉴를 올려 주세요!';
+  const okBoard = poll.link && /^https?:\/\//i.test(poll.link);
+  $('#sumLink').hidden = order;
+  $('#phead').replaceChildren(
+    h('div', { class: 'ptitle' + (S.polls.length > 1 ? ' dup' : '') }, h('h2', {}, (poll.emoji || '🍽️') + ' ' + poll.title), h('span', { class: 'pill' + (closed ? '' : ' open') }, closed ? '마감' : order ? '주문 받는 중' : '진행 중'),
+      poll.byName ? h('span', { class: 'by' }, poll.byName + iga(poll.byName) + (order ? ' 받는 주문' : ' 만든 투표')) : null,
       ownsPoll(poll) ? h('button', { class: 'icon', 'aria-label': '투표 관리', onclick: openPollActions }) : null),
-    poll.byName ? h('div', { class: 'by' }, poll.byName + iga(poll.byName) + (order ? ' 받는 주문' : ' 만든 투표')) : '',
-    poll.link && /^https?:\/\//i.test(poll.link) ? h('a', { class: 'board', href: poll.link, target: '_blank', rel: 'noopener noreferrer' }, h('span', { class: 'bi' }, '📖'), h('span', { class: 'bt' }, h('b', {}, '메뉴판 보기'), h('small', {}, shortUrl(poll.link)))) : '',
-    h('div', { class: 'pacts' }, h('button', { class: 'ghost', onclick: openSummary }, '📋 주문 취합'), h('button', { class: 'ghost', onclick: copyLink }, '🔗 링크 복사')));
-
-  // 주문 받기에서만 맨 위에 모인 개수를 보여 준다 (투표의 1위는 '지금 인기 메뉴'에서 보인다)
-  const b = $('#banner'); b.replaceChildren(); b.hidden = !order;
-  const guideText = closed ? word(poll) + (order ? '이' : '가') + ' 마감됐어요' : list.length ? (order ? '아래에서 먹고 싶은 메뉴를 담아 주세요!' : '아래 카드에서 먹고 싶은 걸 눌러 주세요!') : poll.link ? '메뉴판을 보고 먹고 싶은 메뉴를 올려 주세요!' : '아래에서 먹고 싶은 메뉴를 올려 주세요!';
-  if (order){
-    const cnt = list.reduce((a, o) => a + o.n, 0), sc = Object.values(sideN).reduce((a, n) => a + n, 0);
-    b.append(h('div', { 'data-k': 'top', class: 't' }, h('small', {}, closed ? '최종 주문' : '지금까지 모인 주문'),
-      h('b', {}, cnt || sc ? [cnt ? `메뉴 ${cnt}개` : '', sc ? `사이드 ${sc}개` : ''].filter(Boolean).join(' · ') : '아직 주문이 없어요'),
-      h('span', {}, cnt || sc ? `${people}명이 담았어요` : guideText),
-      myList() ? h('span', { class: 'mine' }, '내 주문: ' + myList()) : null));
-  }
+    order || okBoard ? h('div', { class: 'pacts' },
+      okBoard ? h('a', { class: 'board', href: poll.link, target: '_blank', rel: 'noopener noreferrer' }, '메뉴판 보기') : null,
+      order ? h('button', { class: 'sumgo', onclick: openSummary }, total ? [closed ? '최종 주문 ' : '모인 주문 ', h('b', {}, total + '개')] : '아직 주문이 없어요') : null) : '',
+    order && myList() ? h('p', { class: 'myorder' }, '내 주문: ', h('b', {}, myList())) : '');
   $('#rndBtn').hidden = !list.length;
 
   // bars
@@ -983,22 +975,24 @@ function draw(){
     const on = mine[m.id] === 'want';
     const sides = sidesAll.filter(x => x.menuId === m.id);
     const okLink = m.link && /^https?:\/\//i.test(m.link);
+    const canSide = !closed && (on || qty(mine[m.id]) > 0 || sides.length > 0); // 고른 메뉴에만 보여서 카드가 단순하다. 나머지는 점 세 개 안에 있다
     const n = qty(mine[m.id]), cnt = order ? o.n + '개' : o.want.length + '명';
     g.append(h('div', { 'data-k': 'm:' + m.id, 'data-m': m.id, class: 'card' + (leads.has(m.id) ? ' lead1' : '') + (closed ? ' closed' : '') },
       !closed ? h('button', { class: 'icon', 'aria-label': m.name + ' 더보기', onclick: () => openMenuActions(m.id) }) : null,
       h('div', { class: 'nm' }, m.name),
       m.desc ? h('div', { class: 'ds' }, m.desc) : null,
-      h('div', { class: 'votes' }, closed ? null : h('button', { class: 'sadd', 'aria-label': m.name + ' 사이드 추가', onclick: () => openSide(m.id) }, '＋ 사이드'), h('span', { 'data-k': 'n:' + m.id, class: 'num' }, (leads.has(m.id) ? '1위 ' : '') + cnt)
-        , o.want.slice(0, 6).map(x => x.replace(/ /g, '\u00a0')).join(', ') + (o.want.length > 6 ? ` 외 ${o.want.length - 6}명` : '')),
+      h('div', { class: 'votes' }, h('span', { 'data-k': 'n:' + m.id, class: 'num' }, (leads.has(m.id) ? '1위 ' : '') + cnt)
+        , o.want.slice(0, 2).map(x => x.replace(/ /g, '\u00a0')).join(', ') + (o.want.length > 2 ? ` 외 ${o.want.length - 2}명` : '')),
       order
         ? h('button', { 'data-k': 'v:' + m.id, class: 'vb' + (n ? ' on' : ''), onclick: () => openQty(m.id) }, n ? `내 주문 ${n}개` : closed ? '마감' : '담기')
         : h('button', { 'data-k': 'v:' + m.id, class: 'vb' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => pick(m.id, 'want') }, on ? '선택했어요' : '먹고 싶어요'),
-      sides.length || okLink ? h('div', { class: 'chips' }, sides.map(sd => {
+      sides.length || okLink || canSide ? h('div', { class: 'chips' }, sides.map(sd => {
         const sk = 's:' + sd.id, sn = qty(mine[sk]), tot = sideN[sk] || 0;
         return h('div', { 'data-k': 's:' + sd.id, class: 'chipw' },
           h('button', { 'data-k': 'p:' + sd.id, class: 'chip' + (sn ? ' on' : ''), 'aria-pressed': String(!!sn), onclick: () => order ? openQty(m.id) : pick(sk, 'want') }, sd.name, h('i', { 'aria-label': tot + (order ? '개' : '명') }, String(tot))));
       }),
-      okLink ? h('a', { class: 'linkbtn', href: m.link, target: '_blank', rel: 'noopener noreferrer', draggable: 'false' }, '가게 정보') : null) : null));
+      okLink ? h('a', { class: 'linkbtn', href: m.link, target: '_blank', rel: 'noopener noreferrer', draggable: 'false' }, '가게 정보') : null,
+      !canSide ? null : h('button', { class: 'sadd', 'aria-label': m.name + ' 사이드 추가', onclick: () => openSide(m.id) }, '＋ 사이드')) : null));
   });
   if (S.got.menus && !closed) g.append(h('button', { 'data-k': 'add', class: 'add', onclick: () => openSheet() }, '＋ 메뉴 올리기'));
 
@@ -1253,6 +1247,7 @@ $('#actFirst').onclick = () => {
   closeLayer(actBg);
   saveOrder([actId, ...curMenus().map(m => m.id).filter(id => id !== actId)]);
 };
+$('#actSide').onclick = () => { const id = actId; closeLayer(actBg); openSide(id); };
 $('#actEdit').onclick = () => { const id = actId; closeLayer(actBg); openSheet(id); };
 $('#actDel').onclick = () => { const id = actId; closeLayer(actBg); delMenu(id); };
 
@@ -1347,6 +1342,9 @@ sumBg.addEventListener('click', e => { if (e.target === sumBg) closeLayer(sumBg)
 $('#stMenu').onclick = () => { S.sumTab = 'menu'; renderSummary(); move($('#sumBody'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 300); };
 $('#stPerson').onclick = () => { S.sumTab = 'person'; renderSummary(); move($('#sumBody'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 300); };
 $('#sumCopy').onclick = () => copyText(summaryText(), '복사했어요. 카톡에 붙여넣기 해 보세요');
+
+$('#newPoll').onclick = $('#newPoll2').onclick = () => openPollSheet();
+$('#copyLink').onclick = copyLink; $('#sumLink').onclick = openSummary;
 
 /* ---------- resets ---------- */
 $('#resetVotes').onclick = () => {
