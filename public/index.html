@@ -241,7 +241,6 @@ body.sorting{cursor:grabbing}
 .mode i{display:block;font-style:normal;font-size:26px;margin-bottom:6px}
 .mode small{display:block;font:400 15px/1.45 var(--body);color:var(--sub);margin-top:5px}
 .mode.on{border-color:var(--main);background:var(--soft)}
-.sg.total{background:var(--main);color:var(--main-ink)}
 .total .nl{font-size:16px}
 
 /* 아래에서 올라오는 창, 확인 창 */
@@ -273,17 +272,19 @@ body.sorting{cursor:grabbing}
 .nums button.sel{background:var(--main);color:var(--main-ink)}
 .nums .sel,.emojis .sel{animation:pick .28s cubic-bezier(.22,.8,.3,1)}
 @keyframes pick{from{transform:scale(.88)}}
-.sumtabs{display:flex;gap:4px;background:var(--bg);border-radius:16px;padding:5px;margin-bottom:16px}
-.sumtabs button{flex:1;border:0;background:none;border-radius:12px;padding:12px;font-size:17px;color:var(--sub)}
-.sumtabs button.on{background:var(--main);color:var(--main-ink)}
+#sumTotal{margin-bottom:0}
+.sumbar{display:flex;gap:18px;margin:6px 0 12px}
+.sumbar button{border:0;background:none;padding:0;min-height:46px;font:400 17px var(--body);color:var(--sub)}
+.sumbar button.on{font-family:var(--point);color:var(--main);box-shadow:inset 0 -2px 0 var(--main)}
+#sumCopy{margin-left:auto;text-decoration:underline;text-underline-offset:4px}
 .sg{border-radius:18px;padding:18px 20px;margin-bottom:12px;background:var(--bg)}
 .sg h4{font-size:19px;margin-bottom:6px}
 .sg .nl{font-size:17px;line-height:1.7}
 .sg .none{color:var(--sub)}
 .sg .sub{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);line-height:1.7}
-.sheet.tall{display:flex;flex-direction:column;overflow:hidden;height:88vh}
+.sheet.tall{display:flex;flex-direction:column;overflow:hidden;max-height:88vh}
 .sheet.tall>*{flex:none}
-.sheet.tall #sumBody{flex:1;overflow:auto;overscroll-behavior:contain;margin:0 -4px 8px;padding:0 4px}
+.sheet.tall>.sumscroll{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0 -4px 8px;padding:0 4px}
 .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px) + var(--kb,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:18px;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .35s cubic-bezier(.22,.8,.3,1),bottom .2s ease;z-index:60;width:max-content;max-width:88vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:359px){.mechip span{display:none}.wrap{padding-inline:12px}.top{gap:8px}.brand{font-size:19px;gap:7px}.brand img{width:34px;height:34px}.mechip{padding:10px 12px}.tabs{margin-inline:-12px;padding-inline:12px}.rbtn{padding:0 10px;font-size:15px}.vb{font-size:16px}.grid{gap:8px}}
@@ -513,11 +514,13 @@ body.sorting{cursor:grabbing}
 
 <div class="sheet-bg" id="sumBg">
   <div class="sheet tall" role="dialog" aria-label="주문 취합">
-    <h3>📋 주문 취합</h3>
-    <p class="sh">누가 어떤 메뉴를 골랐는지 한눈에 볼 수 있어요. 바뀌면 여기도 바로 바뀌어요.</p>
-    <div class="sumtabs"><button id="stMenu">🍽️ 메뉴별</button><button id="stPerson">🙋 사람별</button></div>
-    <div id="sumBody"></div>
-    <div class="srow"><button id="sumCopy">📋 글자로 복사</button><button class="go" id="sumClose">닫기</button></div>
+    <div class="sumscroll" id="sumScroll">
+      <h3>주문 취합</h3>
+      <p class="sh" id="sumTotal"></p>
+      <div class="sumbar"><button id="stMenu">메뉴별</button><button id="stPerson">사람별</button><button id="sumCopy">복사</button></div>
+      <div id="sumBody"></div>
+    </div>
+    <div class="srow"><button id="sumClose">닫기</button></div>
   </div>
 </div>
 <div class="sheet-bg center" id="cfBg">
@@ -1309,16 +1312,17 @@ function renderSummary(){
   const data = summaryData(), { byMenu, byPerson, order, unit } = data;
   $('#stMenu').className = S.sumTab === 'menu' ? 'on' : ''; $('#stPerson').className = S.sumTab === 'person' ? 'on' : '';
   const body = $('#sumBody'); body.replaceChildren();
-  if (order && byPerson.length) body.append(h('div', { class: 'sg total' }, h('h4', {}, totalText(data)), h('div', { class: 'nl' }, byPerson.length + '명이 주문했어요')));
+  $('#sumTotal').textContent = byPerson.length ? (order ? totalText(data) + ' · ' : '') + byPerson.length + (order ? '명 주문' : '명 참여') : '';
+  $('#sumTotal').hidden = !byPerson.length; $('#sumCopy').hidden = !byPerson.length;
   if (S.sumTab === 'menu'){
     if (!byMenu.length) body.append(h('div', { class: 'empty' }, order ? '아직 주문이 없어요' : '아직 메뉴가 없어요'));
     byMenu.forEach(g => body.append(h('div', { class: 'sg' },
       h('h4', {}, `${g.m.name} · ${g.n}${unit}`),
       h('div', { class: 'nl' + (g.names.length ? '' : ' none') }, g.names.length ? g.names.join(', ') : '아직 고른 사람이 없어요'),
-      g.sides.length ? h('div', { class: 'sub' }, g.sides.map(x => h('div', {}, `🥤 ${x.s.name} · ${x.n}${unit}` + (x.names.length ? ' — ' + x.names.join(', ') : '')))) : null)));
+      g.sides.length ? h('div', { class: 'sub' }, g.sides.map(x => h('div', {}, `＋ ${x.s.name} · ${x.n}${unit}` + (x.names.length ? ' — ' + x.names.join(', ') : '')))) : null)));
   } else {
     if (!byPerson.length) body.append(h('div', { class: 'empty' }, order ? '아직 주문한 사람이 없어요' : '아직 투표한 사람이 없어요'));
-    byPerson.forEach(pp => body.append(h('div', { class: 'sg' }, h('h4', {}, pp.name), h('div', { class: 'nl' }, pp.items.map(t => h('div', {}, t))))));
+    byPerson.forEach(pp => body.append(h('div', { class: 'sg' }, h('h4', {}, pp.name), h('div', { class: 'nl' }, pp.items.map(t => h('div', {}, t.replace('🥤 ', '＋ ')))))));
   }
 }
 function summaryText(){
@@ -1336,7 +1340,7 @@ function summaryText(){
   }
   return lines.join('\n');
 }
-function openSummary(){ openLayer(sumBg); renderSummary(); }
+function openSummary(){ openLayer(sumBg); renderSummary(); $('#sumScroll').scrollTop = 0; }
 $('#sumClose').onclick = () => closeLayer(sumBg);
 sumBg.addEventListener('click', e => { if (e.target === sumBg) closeLayer(sumBg); });
 $('#stMenu').onclick = () => { S.sumTab = 'menu'; renderSummary(); move($('#sumBody'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], 300); };
