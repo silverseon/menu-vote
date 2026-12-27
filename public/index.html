@@ -555,9 +555,9 @@ let db = null, user = null, q = Promise.resolve(), toastT, armT;
 
 try { S.name = (localStorage.getItem('dv_name') || '').trim(); } catch(e){}
 
-function toast(t){
+function toast(t, ms = 2400){
   overKeyboard(); const el = $('#toast'); el.textContent = t; el.classList.add('show');
-  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2400);
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms);
 }
 // 키보드가 올라와 있으면 그 높이만큼 안내를 올린다 (안 그러면 키보드 뒤에 가려진다)
 const vv = window.visualViewport;
@@ -583,14 +583,25 @@ function syncLayer(){
   if (any && !layerPushed){ layerPushed = true; history.pushState({ layer: 1 }, '', pageHash()); }
   else if (!any && layerPushed){ layerPushed = false; layerBacking = true; history.back(); }
 }
-addEventListener('popstate', () => {
-  if (layerBacking){ layerBacking = false; history.replaceState(null, '', pageHash()); syncLayer(); return; }
-  if (!layerPushed) return;
+// 마지막 화면에서 뒤로가기를 누르면 한 번은 닫지 않고 알려 준다. 두 번째에는 그대로 나간다.
+// 브라우저는 사용자가 누르지 않았는데 끼워 넣은 기록을 건너뛰므로, 화면을 누를 때 한 칸을 끼워 둔다
+let guarded = !!(history.state && history.state.guard);
+addEventListener('click', () => {
+  if (guarded || layerPushed || layerBacking || document.documentElement.classList.contains('kakao')) return;
+  guarded = true; history.pushState({ guard: 1 }, '', pageHash());
+}, true);
+addEventListener('popstate', e => {
+  if (layerBacking){ layerBacking = false; history.replaceState(guarded ? { guard: 1 } : null, '', pageHash()); syncLayer(); return; }
+  if (!layerPushed){
+    guarded = !!(e.state && e.state.guard);
+    if (!guarded){ history.replaceState(null, '', pageHash()); toast('한 번 더 누르면 닫혀요. 홈 버튼으로 나가면 화면이 그대로 남아요', 4500); }
+    return;
+  }
   layerPushed = false;
   openLayers().forEach(el => el.classList.remove('open')); cfOk = null;
   if (document.activeElement) document.activeElement.blur();
   if (renaming){ renaming = false; showView(); }
-  history.replaceState(null, '', pageHash());
+  history.replaceState(guarded ? { guard: 1 } : null, '', pageHash());
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') openLayers().forEach(closeLayer); });
 
