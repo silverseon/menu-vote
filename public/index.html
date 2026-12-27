@@ -76,7 +76,7 @@ b{font-family:var(--point);font-weight:400}
 .brand img{flex:none}
 .mechip{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:var(--card);box-shadow:var(--shadow);border-radius:999px;padding:11px 16px;font-size:16px}
 .mechip b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mechip span{flex:none;color:var(--sub);font:400 14px var(--body)}
+.mechip span{flex:none;color:var(--sub);font:400 15px var(--body)}
 .notice{background:var(--soft);border-radius:16px;padding:14px 18px;margin-bottom:16px;display:none}
 .guide{background:var(--card);box-shadow:var(--shadow);border-radius:18px;margin-bottom:28px;interpolate-size:allow-keywords}
 .guide summary{display:flex;align-items:center;justify-content:space-between;font-family:var(--point);font-size:17px;padding:16px 20px;cursor:pointer;list-style:none}
@@ -99,7 +99,7 @@ b{font-family:var(--point);font-weight:400}
 @media (prefers-color-scheme:dark){.qrow output:not(.zero),.tab.plus,.sadd,.linkbtn,.bar .ct,.add,.num{color:#a9bbff!important}.hero,.brand img{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)}}
 .ptitle{display:flex;align-items:center;gap:10px}
 .ptitle h2{font-size:26px;min-width:0}
-.pill{flex:none;font-size:14px;font-family:var(--point);border-radius:999px;padding:5px 11px;background:var(--soft);color:var(--sub)}
+.pill{flex:none;font-size:15px;font-family:var(--point);border-radius:999px;padding:5px 11px;background:var(--soft);color:var(--sub)}
 .pill.open{background:var(--ok-soft);color:var(--ok)}
 .icon{flex:none;margin-left:auto;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--sub);display:grid;place-items:center}
 .icon:active{background:var(--soft)}
@@ -148,7 +148,8 @@ b{font-family:var(--point);font-weight:400}
 .card .nm{font-family:var(--point);font-size:18px;line-height:1.25;padding-right:30px}
 .card .ds{color:var(--sub);font-size:15px;line-height:1.35;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .votes{margin:3px 0 7px;font-size:15px;line-height:1.4;color:var(--sub);display:flow-root}
-.votes .sadd{float:right;min-height:32px;height:32px;margin:0 -4px 0 6px;padding:0 8px}
+.votes .sadd{position:relative;float:right;min-height:32px;height:32px;margin:0 -4px 0 6px;padding:0 8px}
+.sadd::after{content:'';position:absolute;inset:-5px -4px -7px}
 .num{display:inline-block;line-height:32px;font-family:var(--point);font-size:16px;color:var(--main);margin-right:3px}
 .vb{margin-top:auto;border:0;background:var(--soft);border-radius:12px;padding:0 4px;min-height:44px;font-size:17px;white-space:nowrap}
 .vb.on{background:var(--main);color:var(--main-ink)}
@@ -213,7 +214,7 @@ body.sorting{cursor:grabbing}
 .st{border-radius:999px;padding:7px 11px;font-size:15px;white-space:nowrap;background:var(--soft);color:var(--sub)}
 .st.got{background:var(--main);color:var(--main-ink)}
 .song .own{display:flex;gap:18px;padding-left:78px}
-.song .own .link{color:var(--sub);padding:8px 0 0}
+.song .own .link{color:var(--sub);min-height:44px;padding:0 4px;margin:0 -4px -8px}
 .song .mg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:10px}
 .song .mg button{border:0;border-radius:12px;background:var(--soft);min-height:46px;font-size:16px}
 .song .mg button.go{background:var(--main);color:var(--main-ink)}
@@ -289,7 +290,7 @@ body.sorting{cursor:grabbing}
 .sheet.tall #sumBody{flex:1;overflow:auto;overscroll-behavior:contain;margin:0 -4px 8px;padding:0 4px}
 .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px) + var(--kb,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:18px;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .35s cubic-bezier(.22,.8,.3,1),bottom .2s ease;z-index:60;width:max-content;max-width:88vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-@media (max-width:359px){.wrap{padding-inline:12px}.top{gap:8px}.brand{font-size:19px;gap:7px}.brand img{width:34px;height:34px}.mechip{padding:10px 12px}.tabs{margin-inline:-12px;padding-inline:12px}.rbtn{padding:0 10px;font-size:15px}.vb{font-size:16px}.grid{gap:8px}}
+@media (max-width:359px){.mechip span{display:none}.wrap{padding-inline:12px}.top{gap:8px}.brand{font-size:19px;gap:7px}.brand img{width:34px;height:34px}.mechip{padding:10px 12px}.tabs{margin-inline:-12px;padding-inline:12px}.rbtn{padding:0 10px;font-size:15px}.vb{font-size:16px}.grid{gap:8px}}
 @media (min-width:640px){.wrap{padding:36px 28px 80px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.pacts{max-width:440px}.tabs{margin-inline:-28px;padding-inline:28px}}
 @media (min-width:960px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after,::details-content{animation-duration:.01ms!important;transition-duration:.01ms!important;transition-delay:0s!important}}
@@ -334,9 +335,9 @@ body.sorting{cursor:grabbing}
     <form class="ask" id="songForm" hidden>
       <h2>듣고 싶은 노래를 신청해 주세요</h2>
       <div class="lines">
-        <div><label for="rqTitle">제목</label><input type="text" id="rqTitle" maxlength="60" placeholder="노래 제목" autocomplete="off"></div>
-        <div><label for="rqSinger">가수</label><input type="text" id="rqSinger" maxlength="40" placeholder="가수 이름" autocomplete="off"></div>
-        <div><label for="rqNo">번호</label><input type="text" id="rqNo" maxlength="6" inputmode="numeric" placeholder="노래번호" autocomplete="off"><a class="tj" id="tjLink" target="_blank" rel="noopener">번호 찾기</a></div>
+        <div><label for="rqTitle">제목</label><input type="text" id="rqTitle" enterkeyhint="next" maxlength="60" placeholder="노래 제목" autocomplete="off"></div>
+        <div><label for="rqSinger">가수</label><input type="text" id="rqSinger" enterkeyhint="next" maxlength="40" placeholder="가수 이름" autocomplete="off"></div>
+        <div><label for="rqNo">번호</label><input type="text" id="rqNo" enterkeyhint="send" maxlength="6" inputmode="numeric" placeholder="노래번호" autocomplete="off"><a class="tj" id="tjLink" target="_blank" rel="noopener">번호 찾기</a></div>
       </div>
       <p>번호 찾기를 누르면 태진 검색이 새 창으로 열려요.</p>
       <button class="send" type="submit" id="rqGo">신청하기</button>
@@ -625,9 +626,14 @@ function saveNick(){
   try { localStorage.setItem('dv_name', v); } catch(e){}
   flushQty(); S.optim = null;
   const old = prev && !sameName(prev, v) ? voteOf(prev) : null, has = x => !!x && Object.keys(x.picks || {}).length > 0;
-  if (db && has(old) && !has(voteOf(v))){
-    const kept = { ...old.picks }, all = on => Object.fromEntries(Object.keys(kept).map(k => [k, on ? kept[k] : false]));
-    askConfirm('고른 메뉴도 옮길까요?', `‘${prev}’ 이름으로 고른 메뉴를 ‘${v}’ 이름으로 옮겨요. 다른 분이 이 휴대폰을 쓰는 거라면 취소를 눌러 주세요.`, '옮기기', () => { saveVote(v, all(true)); saveVote(prev, all(false)); });
+  const moveVote = db && has(old) && !has(voteOf(v)), moveSong = db && prev && !sameName(prev, v) && S.songs.some(x => sameName(x.byName, prev));
+  if (moveVote || moveSong){
+    const kept = moveVote ? { ...old.picks } : {}, all = on => Object.fromEntries(Object.keys(kept).map(k => [k, on ? kept[k] : false]));
+    const what = [moveVote && '고른 메뉴', moveSong && '신청곡'].filter(Boolean).join('와 ');
+    askConfirm(`${what}도 옮길까요?`, `‘${prev}’ 이름으로 된 ${what}도 ‘${v}’ 이름으로 옮겨요. 다른 분이 이 휴대폰을 쓰는 거라면 취소를 눌러 주세요.`, '옮기기', () => {
+      if (moveVote){ saveVote(v, all(true)); saveVote(prev, all(false)); }
+      if (moveSong) API.moveSongs(prev, v).then(() => toast('옮겼어요')).catch(() => toast('신청곡을 옮기지 못했어요. 인터넷 연결을 확인해 주세요'));
+    });
   }
   renaming = false; syncLayer();
   showView(); pickView(); render(); if (!prev) window.scrollTo(0, 0);
@@ -1408,6 +1414,7 @@ const API = (() => {
   api.vote = (name, changes) => send({ op: 'vote', name: name.trim().slice(0, 12), changes });
   api.resetPoll = id => send({ op: 'resetPoll', id });
   api.reorder = (id, ids) => send({ op: 'reorder', id, ids });
+  api.moveSongs = (from, to) => send({ op: 'moveSongs', actor: from, to }).then(() => api.reload());
   api.round = act => send({ op: 'round', act });
   api.unlock = pass => call('/api', { method: 'POST', body: JSON.stringify({ op: 'unlock', actor: S.name, pass }) }).then(r => r.key);
   api.start = poll;
@@ -1433,8 +1440,15 @@ function setView(v){
 }
 $('#viewVote').onclick = () => setView('vote'); $('#viewSong').onclick = () => setView('song');
 // 들어올 때 한 번만 정한다: 진행 중인 투표가 있거나 투표 링크로 왔으면 투표, 아니면 노래 신청
+// 번호를 찾으러 다녀온 사이 휴대폰이 화면을 새로 불러와도, 보던 탭과 적던 신청 내용을 되살린다 (이 창에서 30분 동안)
+const DRAFT = ['rqTitle', 'rqSinger', 'rqNo'];
+function saveDraft(){ try { sessionStorage.setItem('dv_draft', JSON.stringify({ t: Date.now(), view: S.view, v: DRAFT.map(i => $('#' + i).value) })); } catch(e){} }
+const draft = (() => { try { const d = JSON.parse(sessionStorage.getItem('dv_draft')); return d && Date.now() - d.t < 1800000 ? d : null; } catch(e){ return null; } })();
+if (draft) DRAFT.forEach((i, n) => { $('#' + i).value = String(draft.v[n] || ''); });
+DRAFT.forEach(i => $('#' + i).addEventListener('input', saveDraft)); addEventListener('pagehide', saveDraft); document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); });
 function pickView(){
   if (S.view || !S.name.trim() || !S.got.polls) return;
+  if (draft && !startHash && ['vote', 'song'].includes(draft.view)) return setView(draft.view);
   setView(S.polls.some(p => !p.closed || p.id === startHash) ? 'vote' : 'song');
 }
 
@@ -1495,6 +1509,8 @@ const digits = v => v.replace(/\D/g, '');
 ['#rqNo', '#ownNo'].forEach(i => $(i).addEventListener('input', () => { const v = digits($(i).value); if (v !== $(i).value) $(i).value = v; }));
 const songFail = () => toast('저장하지 못했어요. 인터넷 연결을 확인해 주세요');
 let asking = false;
+// 키보드의 다음(엔터)은 다음 칸으로. 마지막 번호 칸에서만 신청한다
+[['#rqTitle', '#rqSinger'], ['#rqSinger', '#rqNo']].forEach(([a, b]) => $(a).addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing){ e.preventDefault(); $(b).focus(); } }));
 $('#songForm').onsubmit = e => {
   e.preventDefault();
   if (!S.name.trim()) return nudge();
@@ -1515,12 +1531,12 @@ const NO_SONG = {
 };
 function tell([title, msg]){ askConfirm(title, msg, '확인', null); $('#cfNo').hidden = true; }
 async function sendSong(x){
-  if (asking) return; asking = true; $('#rqGo').disabled = true;
+  if (asking) return; asking = true; $('#rqGo').disabled = true; $('#rqGo').textContent = '보내는 중…';
   try {
     await db.collection('songs').doc().set(x);
-    ['#rqTitle', '#rqSinger', '#rqNo'].forEach(i => { $(i).value = ''; }); tjUrl(); toast('신청했어요');
+    ['#rqTitle', '#rqSinger', '#rqNo'].forEach(i => { $(i).value = ''; }); tjUrl(); saveDraft(); toast('신청했어요');
   } catch(e){ if (NO_SONG[e.code]) tell(NO_SONG[e.code]); else songFail(); }
-  asking = false; $('#rqGo').disabled = false;
+  asking = false; $('#rqGo').disabled = false; $('#rqGo').textContent = '신청하기';
 }
 const ROUND = {
   start: ['신청을 시작할까요?', '지금부터 들어오는 신청을 받아요. 중복 검사도 이번 회차 신청끼리 새로 시작해요.', '시작하기', '신청을 시작했어요'],

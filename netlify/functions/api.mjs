@@ -211,6 +211,13 @@ async function inLine(store, job) {
   try { return await job(); } finally { if ((await holder())?.me === me) await store.delete(key); }
 }
 
+// 닉네임을 고쳐 적었을 때 그 이름으로 신청한 노래를 새 이름으로 옮긴다
+function moveSongs(store, s, who, { to }) {
+  const name = str(String(to ?? '').normalize('NFC'), 12);
+  if (!who.id || !personId(name)) throw new Bad('name');
+  return Promise.all(Object.entries(s.songs).filter(([, x]) => personId(x.byName) === who.id).map(([id, x]) => store.setJSON(`songs/${id}`, { ...x, byName: name })));
+}
+
 async function apply(store, s, { op, col, id, data, actor }, who) {
   if (!COLLECTIONS.includes(col) || ['votes', 'orders', 'rounds'].includes(col) || !ID.test(id || '') || id === '__proto__') throw new Bad('path');
   const c = s[col], key = `${col}/${id}`;
@@ -268,10 +275,10 @@ export default async (req) => {
     let body; try { body = JSON.parse(text); } catch { return json({ error: 'json' }, 400); }
     const who = await viewer(store, req, body?.actor ?? '');
     if (body?.op === 'unlock') return json({ key: await unlock(store, who, body) });
-    if (body?.op === 'round' || body?.col === 'songs') {
+    if (['round', 'moveSongs'].includes(body?.op) || body?.col === 'songs') {
       await inLine(store, async () => {
         const { state } = await load(store);
-        await (body.op === 'round' ? round(store, state, who, body) : apply(store, state, body, who));
+        await (body.op === 'round' ? round(store, state, who, body) : body.op === 'moveSongs' ? moveSongs(store, state, who, body) : apply(store, state, body, who));
       });
       return json(viewFor(who, await load(store)));
     }
