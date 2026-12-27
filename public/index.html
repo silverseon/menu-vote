@@ -171,6 +171,14 @@ body.sorting{cursor:grabbing}
 .ask .send{background:var(--main);color:var(--main-ink)}
 .ask p{color:var(--sub);font-size:15px;line-height:1.5;margin:10px 2px 0}
 .link{border:0;background:none;color:var(--main);font:400 15px var(--body);text-decoration:underline;text-underline-offset:4px;padding:10px 0;white-space:nowrap}
+.term{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:16px}
+.term h2{font-size:20px;margin:0}
+.term p{color:var(--sub);font-size:15px;line-height:1.5;margin:6px 0 0}
+.term.boss{margin-top:22px}
+.term .acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:12px}
+.term .acts button{border:0;border-radius:14px;background:var(--soft);min-height:50px;font-size:17px}
+.term .acts .go{background:var(--main);color:var(--main-ink)}
+#roundTabs{margin:0 -16px 10px}
 .songs{display:grid;gap:8px}
 .song{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px}
 .song .row{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:10px;align-items:center}
@@ -288,7 +296,11 @@ body.sorting{cursor:grabbing}
   <div class="empty" id="viewWait">불러오는 중…</div>
 
   <section id="songView" role="tabpanel" aria-labelledby="viewSong" hidden>
-    <form class="ask" id="songForm">
+    <div class="term" id="songOff" hidden>
+      <h2>지금은 신청을 받지 않아요</h2>
+      <p>신청이 시작되면 여기에 신청하는 칸이 나와요.</p>
+    </div>
+    <form class="ask" id="songForm" hidden>
       <h2>듣고 싶은 노래를 신청해 주세요</h2>
       <input class="field" type="text" id="rqTitle" maxlength="60" placeholder="노래 제목" aria-label="노래 제목" autocomplete="off">
       <div class="pair">
@@ -300,8 +312,11 @@ body.sorting{cursor:grabbing}
         <button class="send" type="submit" id="rqGo">신청하기</button>
       </div>
       <p>번호 찾기를 누르면 태진노래방 검색이 새 창으로 열려요. 적어 둔 내용은 그대로 남아 있어요.</p>
+      <p>다른 분이 먼저 신청한 노래는 신청할 수 없어요.</p>
     </form>
+    <div class="term boss" id="roundBox" hidden></div>
     <div class="sec"><h2><span id="songHead">내 신청곡</span> <span id="songCount"></span></h2><button class="link" id="mgBtn" hidden></button></div>
+    <div class="tabs" id="roundTabs" hidden></div>
     <div class="songs" id="songList"></div>
     <details class="past" id="songPast" hidden><summary id="pastTitle"></summary><div class="songs" id="pastList"></div></details>
     <div id="statBox" hidden>
@@ -503,7 +518,7 @@ const DEFAULTS = [
   { name:'족발+막국수', desc:'' },
   { name:'떡볶이', desc:'' }
 ];
-const S = { polls: [], menus: [], sides: [], orders: [], orderWait: null, songs: [], admin: '', key: '', view: null, scroll: {}, votes: [], sideFor: null, editMenu: null, editPoll: null, sumTab: 'menu', uid: null, canWrite: null, canEdit: false, got: { polls: false, menus: false }, sel: null, optim: null, vp: 0, pemoji: '🍽️', name: '' };
+const S = { polls: [], menus: [], sides: [], orders: [], orderWait: null, songs: [], rounds: [], roundSel: '', admin: '', key: '', view: null, scroll: {}, votes: [], sideFor: null, editMenu: null, editPoll: null, sumTab: 'menu', uid: null, canWrite: null, canEdit: false, got: { polls: false, menus: false }, sel: null, optim: null, vp: 0, pemoji: '🍽️', name: '' };
 let db = null, user = null, q = Promise.resolve(), toastT, armT;
 
 try { S.name = (localStorage.getItem('dv_name') || '').trim(); } catch(e){}
@@ -613,7 +628,7 @@ function copyText(text, okMsg){
 function copyLink(){ copyText(BASE + '#' + S.sel, '링크를 복사했어요'); }
 const cfBg = $('#cfBg'); let cfOk = null;
 function askConfirm(title, msg, okText, onOk){
-  $('#cfTitle').textContent = title; $('#cfMsg').textContent = msg; $('#cfYes').textContent = okText;
+  $('#cfTitle').textContent = title; $('#cfMsg').textContent = msg; $('#cfYes').textContent = okText; $('#cfNo').hidden = false;
   cfOk = onOk; openLayer(cfBg);
 }
 $('#cfNo').onclick = () => { cfOk = null; closeLayer(cfBg); };
@@ -1332,6 +1347,7 @@ const API = (() => {
   api.vote = (name, changes) => send({ op: 'vote', name: name.trim().slice(0, 12), changes });
   api.resetPoll = id => send({ op: 'resetPoll', id });
   api.reorder = (id, ids) => send({ op: 'reorder', id, ids });
+  api.round = act => send({ op: 'round', act });
   api.unlock = pass => call('/api', { method: 'POST', body: JSON.stringify({ op: 'unlock', actor: S.name, pass }) }).then(r => r.key);
   api.start = poll;
   return api;
@@ -1365,38 +1381,47 @@ function pickView(){
 let songSig = '', managing = false, editing = null;
 try { managing = localStorage.getItem('dv_manage') === '1'; S.key = localStorage.getItem('dv_key') || ''; } catch(e){}
 const bossOn = () => managing && S.admin === 'open'; // 전체 현황을 보는 중 (서버가 운영자로 확인한 기기만)
-const plain = v => (v || '').toLowerCase().replace(/\s/g, '');
-const sameSong = (a, b) => a.no && b.no ? a.no === b.no : plain(a.title) === plain(b.title) && (!a.singer || !b.singer || plain(a.singer) === plain(b.singer));
 const ST = { '': '신청함', got: '접수됨', sung: '불러주셨어요' };
 const day = ms => { const d = new Date(ms); return ms ? `${d.getMonth() + 1}월 ${d.getDate()}일` : ''; };
 function songCard(x){
   const mine = sameName(x.byName, S.name), st = x.state || '', boss = bossOn();
+  const canEdit = boss ? st !== 'sung' : mine && !st, canCancel = mine && st !== 'sung' && !x.fixed;
   return h('div', { 'data-k': 'g:' + x.id, class: 'song' },
     h('div', { class: 'row' },
       h('div', { class: 'no' + (x.no ? '' : ' none') }, x.no || '번호 없음'),
       h('div', {}, h('div', { class: 'ti' }, x.title), x.singer ? h('div', { class: 'si' }, x.singer) : null, h('div', { class: 'si' }, [boss && x.byName + '님', day(x.ord)].filter(Boolean).join(' · '))),
       h('span', { class: 'st ' + st }, ST[st])),
-    (boss ? st !== 'sung' : mine && !st) ? h('div', { class: 'own' }, h('button', { class: 'link', onclick: () => editSong(x) }, '고치기'), mine && !st ? h('button', { class: 'link', onclick: () => cancelSong(x) }, '신청 취소') : null) : null,
+    canEdit || canCancel ? h('div', { class: 'own' }, canEdit ? h('button', { class: 'link', onclick: () => editSong(x) }, '고치기') : null, canCancel ? h('button', { class: 'link', onclick: () => cancelSong(x) }, '신청 취소') : null) : null,
     boss ? h('div', { class: 'mg' }, ...(st === '' ? [h('button', { class: 'go', onclick: () => markSong(x, 'got') }, '접수하기'), h('button', { onclick: () => markSong(x, 'sung') }, '불러주셨어요')]
       : st === 'got' ? [h('button', { onclick: () => markSong(x, '') }, '접수 되돌리기'), h('button', { class: 'go', onclick: () => markSong(x, 'sung') }, '불러주셨어요')]
       : [h('button', { onclick: () => markSong(x, 'got') }, '되돌리기')])) : null);
 }
 function drawSongs(){
-  const sig = JSON.stringify([S.songs, S.name, S.got.songs, managing, S.admin]);
+  const sig = JSON.stringify([S.songs, S.name, S.got.songs, managing, S.admin, S.rounds, S.roundSel]);
   if (sig === songSig) return; songSig = sig; // 바뀐 게 없으면 다시 그리지 않아서 누르던 버튼이 사라지지 않는다
-  const boss = bossOn(), list = boss ? S.songs : S.songs.filter(x => sameName(x.byName, S.name)).map(x => ({ ...x, state: x.state ? 'got' : '' })); // 불러주셨는지는 전체 현황에서만 보인다
+  const boss = bossOn(), rounds = [...S.rounds].reverse(), open = S.rounds.find(r => !r.endAt), last = rounds[0];
+  $('#songForm').hidden = !open; $('#songOff').hidden = !S.got.rounds || !!open;
+  const term = r => r.endAt ? (day(r.startAt) === day(r.endAt) ? day(r.startAt) : `${day(r.startAt)} ~ ${day(r.endAt)}`) : `${day(r.startAt)}부터`;
+  const act = (label, a, cls) => h('button', { class: cls || '', onclick: () => askRound(a) }, label);
+  $('#roundBox').hidden = !boss;
+  if (boss) $('#roundBox').replaceChildren(...(open ? [h('h2', {}, `${open.no}회차 신청 받는 중`), h('p', {}, `${term(open)} 들어온 신청끼리 중복을 걸러요.`), h('div', { class: 'acts' }, act('신청 마감하기', 'close', 'go'))]
+    : [h('h2', {}, last ? `${last.no}회차 신청 마감` : '아직 신청을 시작하지 않았어요'), h('p', {}, last ? `${term(last)} 동안 신청을 받았어요.` : '신청 시작하기를 눌러야 신청을 받을 수 있어요.'), h('div', { class: 'acts' }, last ? act('다시 열기', 'reopen') : null, act(last ? '새로 시작하기' : '신청 시작하기', 'start', 'go'))]));
+  const pick = S.roundSel === 'all' || S.rounds.some(r => r.id === S.roundSel) ? S.roundSel : last ? last.id : 'all'; // 따로 고르지 않으면 가장 최근 회차
+  $('#roundTabs').hidden = !boss || rounds.length < 2;
+  $('#roundTabs').replaceChildren(...(!boss || rounds.length < 2 ? [] : [...rounds.map(r => [r.id, `${r.no}회차 · ${term(r)}`]), ['all', '모든 회차']]).map(([id, t]) => h('button', { class: 'tab' + (id === pick ? ' on' : ''), onclick: () => { S.roundSel = id; render(); } }, t)));
+  const list = boss ? S.songs.filter(x => pick === 'all' || x.roundId === pick) : S.songs.filter(x => sameName(x.byName, S.name)).map(x => ({ ...x, fixed: x.fixed || x.state === 'sung', state: x.state ? 'got' : '' })); // 불러주셨는지는 전체 현황에서만 보인다
   const wait = list.filter(x => x.state !== 'sung'), past = list.filter(x => x.state === 'sung').sort((a, b) => (b.sungAt || 0) - (a.sungAt || 0));
   $('#songCount').textContent = wait.length ? wait.length + '곡' : '';
   $('#songHead').textContent = boss ? '모든 신청곡' : '내 신청곡';
   $('#mgBtn').hidden = !S.admin; $('#mgBtn').textContent = boss ? '내 신청만 보기' : '전체 현황 보기'; $('#passBtn').hidden = !boss;
-  $('#songList').replaceChildren(...(wait.length ? wait.map(songCard) : [h('div', { class: 'empty' }, !S.got.songs ? '불러오는 중…' : past.length ? '남은 신청곡이 없어요.' : '아직 신청한 노래가 없어요. 첫 곡을 신청해 주세요!')]));
+  $('#songList').replaceChildren(...(wait.length ? wait.map(songCard) : [h('div', { class: 'empty' }, !S.got.songs ? '불러오는 중…' : past.length ? '남은 신청곡이 없어요.' : '아직 신청한 노래가 없어요.')]));
   $('#songPast').hidden = !past.length; $('#pastTitle').textContent = `불러주신 노래 ${past.length}곡`;
   $('#pastList').replaceChildren(...past.map(songCard));
   const by = new Map();
-  S.songs.forEach(x => { const n = (x.byName || '').trim(), c = by.get(n) || { n, all: 0, sung: 0 }; c.all++; if (x.state === 'sung') c.sung++; by.set(n, c); });
+  list.forEach(x => { const n = (x.byName || '').trim(), c = by.get(n) || { n, all: 0, sung: 0 }; c.all++; if (x.state === 'sung') c.sung++; by.set(n, c); });
   const row = (n, all, sung, cls) => h('tr', { class: cls }, h('td', {}, n), h('td', {}, all + '곡'), h('td', {}, sung + '곡'));
   $('#statBox').hidden = !boss || !list.length;
-  $('#statRows').replaceChildren(row('모두', S.songs.length, past.length, 'sum'), ...[...by.values()].sort((a, b) => b.all - a.all || b.sung - a.sung || a.n.localeCompare(b.n, 'ko')).map(c => row(c.n, c.all, c.sung, '')));
+  $('#statRows').replaceChildren(row('모두', list.length, past.length, 'sum'), ...[...by.values()].sort((a, b) => b.all - a.all || b.sung - a.sung || a.n.localeCompare(b.n, 'ko')).map(c => row(c.n, c.all, c.sung, '')));
 }
 // 적은 제목(없으면 가수)으로 태진 공식 검색 화면을 연다
 function tjUrl(){
@@ -1414,25 +1439,38 @@ $('#songForm').onsubmit = e => {
   const x = { title: $('#rqTitle').value.trim(), singer: $('#rqSinger').value.trim(), no: digits($('#rqNo').value) };
   if (!x.title) { toast('노래 제목을 적어 주세요'); return $('#rqTitle').focus(); }
   if (document.activeElement) document.activeElement.blur();
-  const again = S.songs.filter(y => sameName(y.byName, S.name) && sameSong(x, y));
-  if (again.some(y => !y.state)) return toast('이미 신청하신 노래예요');
-  const why = [again.length ? '전에 신청하신 적이 있는 노래예요.' : '', x.no ? '' : '노래번호가 비어 있어요. 접수되기 전까지 고치기에서 넣을 수 있어요.'].filter(Boolean);
-  if (why.length) return askConfirm(again.length ? '한 번 더 신청할까요?' : '번호 없이 신청할까요?', why.join(' '), '신청하기', () => sendSong(x));
+  if (!x.no) return askConfirm('번호 없이 신청할까요?', '노래번호가 비어 있어요. 접수되기 전까지 고치기에서 넣을 수 있어요.', '신청하기', () => sendSong(x));
   sendSong(x);
 };
+// 중복 검사는 서버가 한다. 다른 사람이 신청했다는 것만 알리고 누구인지는 알리지 않는다
+const NO_SONG = {
+  mine: ['이미 신청하신 노래예요', '내 신청곡에서 확인해 주세요.'],
+  dup: ['이미 신청된 노래예요', '다른 분이 먼저 신청했어요. 다른 노래를 신청해 주세요.'],
+  fill: ['제목이 같은 노래가 있어요', '이미 신청된 노래와 제목이 같아요. 다른 노래라면 가수와 노래번호를 모두 적어 주세요.'],
+  maybe: ['제목이 같은 노래가 있어요', '이미 신청된 노래와 제목이 같아요. 다른 노래라면 모임을 연 분께 말씀해 주세요.'],
+  closed: ['신청이 마감됐어요', '지금은 신청을 받지 않아요.'],
+  busy: ['신청이 몰리고 있어요', '잠시 뒤 신청하기를 다시 눌러 주세요.'],
+};
+function tell([title, msg]){ askConfirm(title, msg, '확인', null); $('#cfNo').hidden = true; }
 async function sendSong(x){
-  if (asking) return; asking = true;
+  if (asking) return; asking = true; $('#rqGo').disabled = true;
   try {
-    await db.collection('songs').doc().set({ ...x, byName: S.name.trim(), ord: Date.now(), state: '' });
+    await db.collection('songs').doc().set(x);
     ['#rqTitle', '#rqSinger', '#rqNo'].forEach(i => { $(i).value = ''; }); tjUrl(); toast('신청했어요');
-  } catch(e){ songFail(); }
-  asking = false;
+  } catch(e){ if (NO_SONG[e.code]) tell(NO_SONG[e.code]); else songFail(); }
+  asking = false; $('#rqGo').disabled = false;
 }
+const ROUND = {
+  start: ['신청을 시작할까요?', '지금부터 들어오는 신청을 받아요. 중복 검사도 이번 회차 신청끼리 새로 시작해요.', '시작하기', '신청을 시작했어요'],
+  close: ['신청을 마감할까요?', '마감하면 아무도 새로 신청할 수 없어요. 접수와 불러주심 표시는 계속할 수 있어요.', '마감하기', '신청을 마감했어요'],
+  reopen: ['신청을 다시 열까요?', '방금 회차를 이어서 받아요. 그동안 들어온 신청과 함께 중복을 걸러요.', '다시 열기', '신청을 다시 열었어요'],
+};
+function askRound(a){ const [t, m, ok, done] = ROUND[a]; askConfirm(t, m, ok, () => API.round(a).then(() => { S.roundSel = ''; render(); toast(done); }).catch(songFail)); }
 function markSong(x, state){
   db.doc('songs/' + x.id).update({ state, ...(state === 'sung' ? { sungAt: Date.now() } : state === 'got' && !x.gotAt ? { gotAt: Date.now() } : {}) })
     .then(() => toast(state === 'sung' ? '불러주신 노래로 옮겼어요' : state === 'got' && x.state !== 'sung' ? '접수했어요' : '되돌렸어요')).catch(songFail);
 }
-function cancelSong(x){ askConfirm('신청을 취소할까요?', `‘${x.title}’ 신청이 목록과 신청 곡 수에서 빠져요.`, '취소하기', () => db.doc('songs/' + x.id).delete().catch(songFail)); }
+function cancelSong(x){ askConfirm('신청을 취소할까요?', `‘${x.title}’ 신청이 목록과 신청 곡 수에서 빠져요.`, '취소하기', () => db.doc('songs/' + x.id).delete().then(() => toast('취소했어요')).catch(e => e.code === 'sung' ? tell(['취소할 수 없어요', '이미 부른 노래는 취소할 수 없어요.']) : songFail())); }
 const passBg = $('#passBg');
 const setBoss = v => { managing = v; try { localStorage.setItem('dv_manage', v ? '1' : ''); } catch(e){} render(); };
 function askPass(){
@@ -1463,7 +1501,7 @@ ownBg.addEventListener('click', e => { if (e.target === ownBg) closeLayer(ownBg)
 $('#ownGo').onclick = async () => {
   const title = $('#ownTitle').value.trim(); if (!title) return toast('노래 제목을 적어 주세요');
   const b = $('#ownGo'); if (b.disabled) return; b.disabled = true;
-  try { await db.doc('songs/' + editing).update({ title, singer: $('#ownSinger').value.trim(), no: digits($('#ownNo').value) }); closeLayer(ownBg); toast('고쳤어요'); } catch(e){ songFail(); }
+  try { await db.doc('songs/' + editing).update({ title, singer: $('#ownSinger').value.trim(), no: digits($('#ownNo').value) }); closeLayer(ownBg); toast('고쳤어요'); } catch(e){ if (e.code === 'got') toast('이미 접수돼서 고칠 수 없어요'); else if (NO_SONG[e.code]) toast(NO_SONG[e.code][0]); else songFail(); }
   b.disabled = false;
 };
 
@@ -1483,6 +1521,7 @@ $('#ownGo').onclick = async () => {
     if (!snap.metadata.fromCache || S.menus.length) S.got.menus = true;
     render();
   }, () => {});
+  db.collection('rounds').orderBy('ord').onSnapshot(snap => { S.rounds = snap.docs.map(d => ({ id: d.id, ...d.data() })); S.got.rounds = true; });
   db.collection('songs').orderBy('ord').onSnapshot(snap => { S.songs = snap.docs.map(d => ({ id: d.id, ...d.data() })); S.got.songs = true; render(); });
   db.collection('orders').onSnapshot(snap => { S.orders = snap.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
   db.collection('sides').orderBy('ord').onSnapshot(snap => {

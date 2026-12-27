@@ -1,8 +1,8 @@
 import { getStore } from '@netlify/blobs';
 import { createHash, randomBytes, scryptSync } from 'node:crypto';
 
-const COLLECTIONS = ['polls', 'menus', 'sides', 'votes', 'orders', 'songs'];
-const LIMIT = { polls: 50, menus: 500, sides: 1000, votes: 300, songs: 3000 };
+const COLLECTIONS = ['polls', 'menus', 'sides', 'votes', 'orders', 'songs', 'rounds'];
+const LIMIT = { polls: 50, menus: 500, sides: 1000, votes: 300, songs: 3000, rounds: 200 };
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
@@ -57,7 +57,7 @@ async function load(store) {
   const { blobs } = await store.list();
   const live = new Set(blobs.map((b) => b.key));
   for (const k of cache.keys()) if (!live.has(k)) cache.delete(k);
-  const state = { polls: {}, menus: {}, sides: {}, votes: {}, orders: {}, songs: {} };
+  const state = { polls: {}, menus: {}, sides: {}, votes: {}, orders: {}, songs: {}, rounds: {} };
   const h = createHash('sha256');
   await Promise.all(blobs.map(async ({ key, etag }) => {
     const [col, id] = key.split('/');
@@ -71,7 +71,7 @@ async function load(store) {
     }
     state[col][id] = c.data;
   }));
-  for (const b of [...blobs].sort((x, y) => (x.key < y.key ? -1 : 1))) h.update(b.key + b.etag);
+  for (const b of blobs.filter((x) => COLLECTIONS.includes(x.key.split('/')[0])).sort((x, y) => (x.key < y.key ? -1 : 1))) h.update(b.key + b.etag);
   return { rev: h.digest('hex').slice(0, 20), state };
 }
 
@@ -133,8 +133,9 @@ async function viewer(store, req, actor) {
   return who;
 }
 
-// 다른 사람의 신청곡은 화면에서 가리는 게 아니라 아예 보내지 않는다. 불러주셨는지도 운영자만 알 수 있게, 신청자에게는 접수됨으로만 보낸다
-const forOwner = ({ gotAt, sungAt, ...x }) => ({ ...x, state: x.state ? 'got' : '' });
+// 다른 사람의 신청곡은 화면에서 가리는 게 아니라 아예 보내지 않는다. 불러주셨는지도 운영자만 알 수 있게, 신청자에게는 접수됨으로만 보낸다.
+// 부른 노래는 취소할 수 없으므로 취소 단추를 감추라는 표시(fixed)만 붙인다
+const forOwner = ({ gotAt, sungAt, ...x }) => ({ ...x, state: x.state ? 'got' : '', ...(x.state === 'sung' ? { fixed: true } : {}) });
 function viewFor(who, { rev, state }) {
   const songs = who.admin === 'open' ? state.songs : Object.fromEntries(Object.entries(state.songs).filter(([, x]) => who.id && personId(x.byName) === who.id).map(([id, x]) => [id, forOwner(x)]));
   return { rev: `${rev}-${sha(who.id + who.admin).slice(0, 8)}`, admin: who.admin, state: { ...state, songs } };
@@ -161,22 +162,72 @@ async function unlock(store, who, { pass }) {
   return key;
 }
 
+/* ---------- 신청 기간과 중복 신청 ----------
+   운영자가 신청을 시작하고 마감한다. 한 기간 안에서는 누가 신청했든 같은 노래를 한 번만 받는다 (이미 부른 노래도 포함). */
+const openRound = (s) => Object.keys(s.rounds).find((id) => !s.rounds[id].endAt);
+const lastRound = (s) => Object.keys(s.rounds).sort((a, b) => s.rounds[b].no - s.rounds[a].no)[0];
+
+async function round(store, s, who, { act }) {
+  if (who.admin !== 'open') throw new Bad('owner');
+  const open = openRound(s), last = lastRound(s), now = Date.now();
+  if (act === 'start') {
+    if (open) throw new Bad('opened');
+    if (Object.keys(s.rounds).length >= LIMIT.rounds) throw new Bad('full');
+    return store.setJSON(`rounds/r${now}`, { no: last ? s.rounds[last].no + 1 : 1, startAt: now, endAt: 0, ord: now });
+  }
+  if (act === 'close' && open) return store.setJSON(`rounds/${open}`, { ...s.rounds[open], endAt: now });
+  if (act === 'reopen' && !open && last) return store.setJSON(`rounds/${last}`, { ...s.rounds[last], endAt: 0 });
+  throw new Bad('round');
+}
+
+// 띄어쓰기, 대소문자, 문장 부호, 괄호 안 설명은 빼고 비교한다
+const bare = (v) => { const t = String(v || '').normalize('NFC').toLowerCase(), f = (x) => x.replace(/[^\p{L}\p{N}]/gu, ''); return f(t.replace(/\([^)]*\)/g, '')) || f(t) || t.trim(); };
+// 'same' 같은 노래, 'maybe' 제목은 같은데 가수나 번호가 비어 있어서 다른 노래인지 알 수 없음, '' 다른 노래
+function compare(a, b) {
+  if (a.no && b.no && a.no === b.no) return 'same';
+  if (bare(a.title) !== bare(b.title)) return '';
+  if (a.singer && b.singer) return bare(a.singer) === bare(b.singer) ? 'same' : '';
+  return a.no && b.no ? '' : 'maybe';
+}
+function checkSong(s, who, x, roundId, self) {
+  const hits = Object.entries(s.songs).filter(([id, y]) => id !== self && y.roundId === roundId).map(([, y]) => [compare(x, y), y]).filter(([k]) => k);
+  if (hits.some(([k, y]) => k === 'same' && personId(y.byName) === who.id)) throw new Bad('mine');
+  if (hits.some(([k]) => k === 'same')) throw new Bad('dup');
+  if (hits.length) throw new Bad(x.no && x.singer ? 'maybe' : 'fill');
+}
+
+// 두 사람이 같은 순간에 같은 노래를 신청해도 하나만 받도록 노래 신청은 한 번에 한 명씩 처리한다
+async function inLine(store, job) {
+  const key = 'meta/songline', me = randomBytes(8).toString('hex'), end = Date.now() + 7000;
+  const holder = () => store.get(key, { type: 'json' });
+  while (!((await store.setJSON(key, { t: Date.now(), me }, { onlyIfNew: true })).modified && (await holder())?.me === me)) {
+    const held = await holder();
+    if (held && Date.now() - held.t > 9000) { await store.delete(key); continue; } // 처리하다 멈춘 것은 치운다
+    if (Date.now() > end) throw new Bad('busy');
+    await new Promise((r) => setTimeout(r, 60 + Math.random() * 120));
+  }
+  try { return await job(); } finally { if ((await holder())?.me === me) await store.delete(key); }
+}
+
 async function apply(store, s, { op, col, id, data, actor }, who) {
-  if (!COLLECTIONS.includes(col) || col === 'votes' || col === 'orders' || !ID.test(id || '') || id === '__proto__') throw new Bad('path');
+  if (!COLLECTIONS.includes(col) || ['votes', 'orders', 'rounds'].includes(col) || !ID.test(id || '') || id === '__proto__') throw new Bad('path');
   const c = s[col], key = `${col}/${id}`;
   if (op !== 'delete' && !has(c, id) && Object.keys(c).length >= LIMIT[col]) throw new Bad('full');
   // 투표 마감, 다시 열기, 삭제는 만든 사람(닉네임이 완전히 같은 사람)만. 만든 사람 기록이 없는 투표는 누구나 할 수 있다
   if (col === 'polls' && op !== 'set' && has(c, id) && c[id].byName && personId(c[id].byName) !== personId(actor)) throw new Bad('owner');
-  // 신청곡: 신청은 본인 이름으로만, 취소는 본인만, 고치기는 본인과 운영자, 접수와 불러주심 표시는 운영자만
+  // 신청곡: 신청은 본인 이름으로만, 취소는 본인만(부른 노래는 불가), 고치기는 본인과 운영자, 접수와 불러주심 표시는 운영자만
   if (col === 'songs') {
     if (!who.id) throw new Bad('name');
     const boss = who.admin === 'open';
-    if (op === 'set') data = { ...data, byName: who.name, state: '' };
-    else if (has(c, id)) {
+    if (op === 'set') {
+      if (!openRound(s)) throw new Bad('closed');
+      data = { ...data, byName: who.name, ord: Date.now(), state: '' };
+    } else if (has(c, id)) {
       const mine = personId(c[id].byName) === who.id;
       if (op === 'delete' ? !mine : !mine && !boss) throw new Bad('owner');
-      if (!boss) {
-        if (c[id].state) throw new Bad('got'); // 접수된 뒤에는 신청자가 고치거나 취소할 수 없다
+      if (op === 'delete' && c[id].state === 'sung') throw new Bad('sung');
+      if (!boss && op === 'update') {
+        if (c[id].state) throw new Bad('got'); // 접수된 뒤에는 운영자만 고칠 수 있다
         data = Object.fromEntries(Object.entries(data || {}).filter(([k]) => ['title', 'singer', 'no'].includes(k)));
       }
     }
@@ -191,11 +242,13 @@ async function apply(store, s, { op, col, id, data, actor }, who) {
     if (!has(c, id)) throw new Bad('missing');
     const next = clean(col, data || {});
     delete next.byName; delete next.mode; // 만든 사람과 방식은 나중에 바꿀 수 없다
+    if (col === 'songs' && ['title', 'singer', 'no'].some((k) => has(next, k) && next[k] !== c[id][k])) checkSong(s, who, { ...c[id], ...next }, c[id].roundId, id);
     return store.setJSON(key, { ...c[id], ...next });
   }
   if (op !== 'set' || has(c, id)) throw new Bad('op');
   const v = clean(col, data || {});
   if (col !== 'polls' && col !== 'songs' && !has(s.polls, v.pollId)) throw new Bad('poll');
+  if (col === 'songs') { if (!v.title) throw new Bad('name'); v.roundId = openRound(s); checkSong(s, who, v, v.roundId, id); }
   if (col === 'sides' && !has(s.menus, v.menuId)) throw new Bad('menu');
   return store.setJSON(key, v);
 }
@@ -213,6 +266,13 @@ export default async (req) => {
     let body; try { body = JSON.parse(text); } catch { return json({ error: 'json' }, 400); }
     const who = await viewer(store, req, body?.actor ?? '');
     if (body?.op === 'unlock') return json({ key: await unlock(store, who, body) });
+    if (body?.op === 'round' || body?.col === 'songs') {
+      await inLine(store, async () => {
+        const { state } = await load(store);
+        await (body.op === 'round' ? round(store, state, who, body) : apply(store, state, body, who));
+      });
+      return json(viewFor(who, await load(store)));
+    }
     const { state } = await load(store);
     if (body?.op === 'vote') await vote(store, state, body);
     else if (body?.op === 'resetPoll') await resetPoll(store, state, body);
