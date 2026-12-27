@@ -115,21 +115,22 @@ async function reorder(store, s, { id, ids }) {
   return store.setJSON(`orders/${id}`, { ids: list });
 }
 
-/* ---------- 신청곡 전체 현황은 운영자만 ----------
-   닉네임은 누구나 똑같이 적을 수 있어서, 운영자 닉네임이면서 비밀번호로 연 기기에만 전체 신청곡을 보낸다.
-   비밀번호는 운영자가 화면에서 처음 열 때 정한다. 저장소가 공개라서 코드에는 절대 적지 않는다. */
+/* ---------- 신청곡 전체 현황은 관리자 비밀번호로 연 기기만 ----------
+   닉네임과 상관없이 비밀번호를 맞게 넣은 기기에 전체 신청곡을 보낸다.
+   비밀번호를 처음 정하고 바꾸는 것만 운영자 닉네임으로 할 수 있다. 저장소가 공개라서 비밀번호는 코드에 절대 적지 않는다. */
 const ADMIN = '438420588a0c75e51088d2bd'; // 운영자 닉네임의 personId
 const sha = (v) => createHash('sha256').update(String(v)).digest('hex');
 const passHash = (pass, salt) => scryptSync(String(pass).normalize('NFC'), salt, 32).toString('hex');
 
-// 지금 보고 있는 사람. admin: '' 일반, 'new' 비밀번호를 아직 안 정함, 'locked' 비밀번호 필요, 'open' 열림
+// 지금 보고 있는 사람. admin: 'new' 비밀번호를 아직 안 정함(운영자에게만), 'locked' 비밀번호 필요, 'open' 열림
 async function viewer(store, req, actor) {
   let name = actor;
   if (name === undefined) { try { name = decodeURIComponent(req.headers.get('x-name') || ''); } catch { name = ''; } }
-  const id = personId(name), who = { id, name: str(String(name ?? '').normalize('NFC'), 12), admin: '' };
-  if (id !== ADMIN) return who;
-  const a = await store.get('meta/admin', { type: 'json' }), key = req.headers.get('x-key');
-  who.admin = !a ? 'new' : key && a.keys.includes(sha(key)) ? 'open' : 'locked';
+  const id = personId(name), key = req.headers.get('x-key');
+  const who = { id, name: str(String(name ?? '').normalize('NFC'), 12), owner: id === ADMIN, admin: 'locked' };
+  if (!who.owner && !key) return who;
+  const a = await store.get('meta/admin', { type: 'json' });
+  if (!a) { if (who.owner) who.admin = 'new'; } else if (key && a.keys.includes(sha(key))) who.admin = 'open';
   return who;
 }
 
@@ -138,23 +139,24 @@ async function viewer(store, req, actor) {
 const forOwner = ({ gotAt, sungAt, ...x }) => ({ ...x, state: x.state ? 'got' : '', ...(x.state === 'sung' ? { fixed: true } : {}) });
 function viewFor(who, { rev, state }) {
   const songs = who.admin === 'open' ? state.songs : Object.fromEntries(Object.entries(state.songs).filter(([, x]) => who.id && personId(x.byName) === who.id).map(([id, x]) => [id, forOwner(x)]));
-  return { rev: `${rev}-${sha(who.id + who.admin).slice(0, 8)}`, admin: who.admin, state: { ...state, songs } };
+  return { rev: `${rev}-${sha(who.id + who.admin).slice(0, 8)}`, admin: who.admin, owner: who.owner, state: { ...state, songs } };
 }
 
 // 비밀번호로 열기. 처음이면 새로 정하고, 이미 연 기기에서는 바꿀 수 있다. 5번 틀리면 10분 동안 막는다
 async function unlock(store, who, { pass }) {
-  if (!who.admin) throw new Bad('admin');
   const a = await store.get('meta/admin', { type: 'json' }), key = randomBytes(24).toString('hex');
   if (typeof pass !== 'string' || pass.length > 60) throw new Bad('pass');
   if (who.admin === 'locked') {
+    if (!a) throw new Bad('none');
     if (a.until > Date.now()) throw new Bad('wait');
     if (passHash(pass, a.salt) !== a.hash) {
       const miss = (a.miss || 0) + 1;
       await store.setJSON('meta/admin', { ...a, miss: miss >= 5 ? 0 : miss, until: miss >= 5 ? Date.now() + 600000 : 0 });
       throw new Bad(miss >= 5 ? 'wait' : 'pass');
     }
-    await store.setJSON('meta/admin', { ...a, miss: 0, until: 0, keys: [...a.keys, sha(key)].slice(-10) });
+    await store.setJSON('meta/admin', { ...a, miss: 0, until: 0, keys: [...a.keys, sha(key)].slice(-30) });
   } else {
+    if (!who.owner) throw new Bad('owner');
     if (pass.length < 6) throw new Bad('short');
     const salt = randomBytes(16).toString('hex');
     await store.setJSON('meta/admin', { salt, hash: passHash(pass, salt), keys: [sha(key)], miss: 0, until: 0 });

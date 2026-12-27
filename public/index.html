@@ -187,6 +187,7 @@ body.sorting{cursor:grabbing}
 .term .acts button{border:0;border-radius:14px;background:var(--soft);min-height:50px;font-size:17px}
 .term .acts .go{background:var(--main);color:var(--main-ink)}
 #roundTabs{margin:0 -16px 10px}
+.link.admin{display:block;margin:34px auto 0;padding:12px 16px;color:var(--sub)}
 .songs{display:grid;gap:8px}
 .song{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px}
 .song .row{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:10px;align-items:center}
@@ -328,6 +329,7 @@ body.sorting{cursor:grabbing}
       <table class="stat"><thead><tr><th>이름</th><th>신청</th><th>불러주심</th></tr></thead><tbody id="statRows"></tbody></table>
       <button class="link" id="passBtn" hidden>비밀번호 바꾸기</button>
     </div>
+    <button class="link admin" id="adminGo" hidden>관리자 화면</button>
   </section>
 
   <section id="voteView" role="tabpanel" aria-labelledby="viewVote" hidden>
@@ -526,7 +528,7 @@ const DEFAULTS = [
   { name:'족발+막국수', desc:'' },
   { name:'떡볶이', desc:'' }
 ];
-const S = { polls: [], menus: [], sides: [], orders: [], orderWait: null, songs: [], rounds: [], roundSel: '', admin: '', key: '', view: null, scroll: {}, votes: [], sideFor: null, editMenu: null, editPoll: null, sumTab: 'menu', uid: null, canWrite: null, canEdit: false, got: { polls: false, menus: false }, sel: null, optim: null, vp: 0, pemoji: '🍽️', name: '' };
+const S = { polls: [], menus: [], sides: [], orders: [], orderWait: null, songs: [], rounds: [], roundSel: '', admin: '', owner: false, key: '', view: null, scroll: {}, votes: [], sideFor: null, editMenu: null, editPoll: null, sumTab: 'menu', uid: null, canWrite: null, canEdit: false, got: { polls: false, menus: false }, sel: null, optim: null, vp: 0, pemoji: '🍽️', name: '' };
 let db = null, user = null, q = Promise.resolve(), toastT, armT;
 
 try { S.name = (localStorage.getItem('dv_name') || '').trim(); } catch(e){}
@@ -1331,7 +1333,7 @@ const API = (() => {
   const emit = s => s.next({ docs: docsOf(s.col), metadata: { fromCache: false } });
   function take(r, name){
     if (name !== S.name) return; // 닉네임을 바꾸는 사이에 온 이전 사람의 내용은 버린다
-    if (r.state) S.admin = r.admin || '';
+    if (r.state) { S.admin = r.admin || ''; S.owner = !!r.owner; }
     if (!r.state || r.rev === rev) return;
     state = r.state; rev = r.rev;
     subs.forEach(emit);
@@ -1414,7 +1416,7 @@ function songCard(x){
       : [h('button', { onclick: () => markSong(x, 'got') }, '되돌리기')])) : null);
 }
 function drawSongs(){
-  const sig = JSON.stringify([S.songs, S.name, S.got.songs, managing, S.admin, S.rounds, S.roundSel]);
+  const sig = JSON.stringify([S.songs, S.name, S.got.songs, managing, S.admin, S.owner, S.rounds, S.roundSel]);
   if (sig === songSig) return; songSig = sig; // 바뀐 게 없으면 다시 그리지 않아서 누르던 버튼이 사라지지 않는다
   const boss = bossOn(), rounds = [...S.rounds].reverse(), open = S.rounds.find(r => !r.endAt), last = rounds[0];
   $('#songForm').hidden = !open; $('#songOff').hidden = !S.got.rounds || !!open;
@@ -1430,7 +1432,7 @@ function drawSongs(){
   const wait = list.filter(x => x.state !== 'sung'), past = list.filter(x => x.state === 'sung').sort((a, b) => (b.sungAt || 0) - (a.sungAt || 0));
   $('#songCount').textContent = wait.length ? wait.length + '곡' : '';
   $('#songHead').textContent = boss ? '모든 신청곡' : '내 신청곡';
-  $('#mgBtn').hidden = !S.admin; $('#mgBtn').textContent = boss ? '내 신청만 보기' : '전체 현황 보기'; $('#passBtn').hidden = !boss;
+  $('#mgBtn').hidden = S.admin !== 'open'; $('#adminGo').hidden = !S.admin || S.admin === 'open'; $('#mgBtn').textContent = boss ? '내 신청만 보기' : '전체 현황 보기'; $('#passBtn').hidden = !boss || !S.owner;
   $('#songList').replaceChildren(...(wait.length ? wait.map(songCard) : [h('div', { class: 'empty' }, !S.got.songs ? '불러오는 중…' : past.length ? '남은 신청곡이 없어요.' : '아직 신청한 노래가 없어요.')]));
   $('#songPast').hidden = !past.length; $('#pastTitle').textContent = `불러주신 노래 ${past.length}곡`;
   $('#pastList').replaceChildren(...past.map(songCard));
@@ -1492,13 +1494,13 @@ const passBg = $('#passBg');
 const setBoss = v => { managing = v; try { localStorage.setItem('dv_manage', v ? '1' : ''); } catch(e){} render(); };
 function askPass(){
   const fresh = S.admin !== 'locked';
-  $('#passTitle').textContent = S.admin === 'open' ? '비밀번호 바꾸기' : fresh ? '비밀번호 정하기' : '비밀번호 입력';
-  $('#passMsg').textContent = S.admin === 'open' ? '바꾸면 다른 기기에서는 새 비밀번호로 다시 열어야 해요.' : fresh ? '전체 현황을 열 때 쓸 비밀번호를 6자 이상으로 정해 주세요. 다른 곳에서 쓰는 비밀번호는 쓰지 마세요.' : '전체 현황은 비밀번호를 넣어야 볼 수 있어요. 이 기기에서는 한 번만 넣으면 돼요.';
+  $('#passTitle').textContent = S.admin === 'open' ? '비밀번호 바꾸기' : fresh ? '관리자 비밀번호 정하기' : '관리자 비밀번호';
+  $('#passMsg').textContent = S.admin === 'open' ? '바꾸면 다른 기기에서는 새 비밀번호로 다시 열어야 해요.' : fresh ? '이 비밀번호를 아는 사람은 누구나 모든 신청곡을 보고 관리할 수 있어요. 6자 이상으로, 다른 곳에서 쓰지 않는 것으로 정해 주세요.' : '관리자 비밀번호를 넣으면 모든 신청곡을 볼 수 있어요. 이 기기에서는 한 번만 넣으면 돼요.';
   $('#passIn').value = ''; $('#passIn').autocomplete = fresh ? 'new-password' : 'current-password';
   openLayer(passBg); setTimeout(() => $('#passIn').focus(), 50);
 }
-$('#mgBtn').onclick = () => bossOn() ? setBoss(false) : S.admin === 'open' ? setBoss(true) : askPass();
-$('#passBtn').onclick = askPass;
+$('#mgBtn').onclick = () => setBoss(!bossOn());
+$('#passBtn').onclick = $('#adminGo').onclick = askPass;
 $('#passNo').onclick = () => closeLayer(passBg);
 passBg.addEventListener('click', e => { if (e.target === passBg) closeLayer(passBg); });
 $('#passForm').onsubmit = async e => {
@@ -1508,7 +1510,7 @@ $('#passForm').onsubmit = async e => {
   try {
     S.key = await API.unlock(pass); try { localStorage.setItem('dv_key', S.key); } catch(e){}
     $('#passIn').value = ''; closeLayer(passBg); setBoss(true); API.start();
-  } catch(e){ toast(e.code === 'pass' ? '비밀번호가 달라요' : e.code === 'wait' ? '여러 번 틀려서 잠시 막혔어요. 10분 뒤에 다시 해 주세요' : '열지 못했어요. 인터넷 연결을 확인해 주세요'); }
+  } catch(e){ toast(e.code === 'pass' ? '비밀번호가 달라요' : e.code === 'none' ? '아직 관리자 비밀번호를 정하지 않았어요' : e.code === 'wait' ? '여러 번 틀려서 잠시 막혔어요. 10분 뒤에 다시 해 주세요' : '열지 못했어요. 인터넷 연결을 확인해 주세요'); }
   b.disabled = false;
 };
 const ownBg = $('#ownBg');
