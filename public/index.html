@@ -176,7 +176,9 @@ body.sorting{cursor:grabbing}
 .sheet .lines{margin-top:16px}
 .sheet .lines label{width:60px}
 .tip{color:var(--sub);font-size:15px;line-height:1.5;margin:10px 3px 16px}
+.tip.help{color:var(--ink);background:var(--soft);border-radius:12px;padding:10px 14px}
 .tip+.tip{margin-top:-12px}
+.tip.help+.tip{margin-top:0}
 .sheet .lines+.srow{margin-top:16px}
 .link{border:0;background:none;color:var(--main);font:400 15px var(--body);text-decoration:underline;text-underline-offset:4px;padding:10px 0;white-space:nowrap}
 .term{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:16px}
@@ -1140,9 +1142,14 @@ function normLink(v){
 }
 // 붙여넣기 버튼: 복사해 둔 글에서 주소만 골라 넣는다. 브라우저가 막으면 직접 붙여 넣는 방법을 알려 준다
 document.querySelectorAll('[data-paste]').forEach(b => b.onclick = async () => {
-  const box = $('#' + b.dataset.paste); let text;
+  const box = $('#' + b.dataset.paste), tip = b.closest('.lines').nextElementSibling; let text;
+  tip.dataset.was = tip.dataset.was || tip.textContent;
+  const help = () => { tip.textContent = '이 화면에서는 버튼으로 붙여 넣을 수 없어요. 위의 링크 칸을 길게 눌러 ‘붙여넣기’를 골라 주세요. 주소만 남겨 드릴게요.'; tip.classList.add('help'); };
+  const slow = setTimeout(help, 2500); // 허용 여부를 묻지도 답하지도 않고 멈추는 브라우저가 있다
   try { text = await navigator.clipboard.readText(); }
-  catch(e){ box.focus(); return toast('링크 칸을 길게 눌러서 붙여넣기를 골라 주세요'); }
+  catch(e){ help(); return box.focus(); }
+  finally { clearTimeout(slow); }
+  tip.textContent = tip.dataset.was; tip.classList.remove('help');
   const t = (text || '').trim(), u = pickUrl(t) || (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(t) ? t : '');
   if (!u) return toast(t ? '복사한 글에 주소가 없어요. 가게 링크를 복사해 주세요' : '복사한 내용이 없어요. 가게 링크를 먼저 복사해 주세요');
   box.value = u; toast('링크를 넣었어요');
