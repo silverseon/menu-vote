@@ -94,24 +94,28 @@ b{font-family:var(--point);font-weight:400}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:11px 18px;font-size:17px;display:flex;gap:8px;align-items:center;white-space:nowrap}
 .tab.on{background:var(--main);border-color:var(--main);color:var(--main-ink)}
-.tab i{font:400 14px var(--body);opacity:.75}
+.tab i{font:400 15px var(--body)}
 .tab.plus{border-style:dashed;border-color:var(--bar);background:none;color:var(--main)}
 @media (prefers-color-scheme:dark){.qrow output:not(.zero),.tab.plus,.sadd,.linkbtn,.bar .ct,.add,.num{color:#a9bbff!important}.hero,.brand img{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)}}
 .ptitle{display:flex;align-items:center;gap:10px}
-.ptitle h2{font-size:26px;min-width:0}
-.pill{flex:none;font-size:15px;font-family:var(--point);border-radius:999px;padding:5px 11px;background:var(--soft);color:var(--sub)}
-.pill.open{background:var(--ok-soft);color:var(--ok)}
+.ptitle h2{font-size:23px;min-width:0;flex:1 0 100%}
+.pill{flex:none;font-size:15px;font-family:var(--point);color:var(--sub)}
+.pill.open{color:var(--ok)}
+.pill+.by::before{content:'·';margin-right:7px}
 .icon{flex:none;margin-left:auto;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--sub);display:grid;place-items:center}
 .icon:active{background:var(--soft)}
 .icon::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;box-shadow:-7px 0,7px 0}
 .by{color:var(--sub);font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ptitle{flex-wrap:wrap;gap:6px 9px;position:relative;padding-right:48px;min-height:44px}
+.ptitle{flex-wrap:wrap;gap:2px 7px;position:relative;padding-right:48px;min-height:44px}
 .ptitle .icon{position:absolute;right:0;top:0}
 .pacts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:14px 0 0}
 .pacts>*{display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:0 8px;border:0;border-radius:14px;background:var(--card);box-shadow:var(--shadow);color:var(--ink);font-family:var(--point);font-size:17px;text-decoration:none;text-align:center}
 .pacts b{color:var(--main)}
 .myorder{margin:12px 2px 0;font-size:16px;color:var(--sub);line-height:1.5}
 .myorder b{font-weight:400;font-family:var(--point);color:var(--ink)}
+#tabs{gap:20px;margin-bottom:0}
+#tabs .tab{border:0;background:none;box-shadow:none;border-radius:0;padding:0;min-height:44px;font-size:23px;color:var(--sub)}
+#tabs .tab.on{color:var(--ink)}
 .ptitle.dup h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .tools{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin-top:26px}
 .tools .link{color:var(--sub);font-size:16px;min-height:48px}
@@ -164,9 +168,10 @@ b{font-family:var(--point);font-weight:400}
 .card.place{opacity:.35}
 .carry{position:fixed!important;z-index:40;margin:0!important;pointer-events:none;box-shadow:0 14px 34px rgba(12,18,36,.28)!important}
 body.sorting{cursor:grabbing}
-.views{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--card);box-shadow:var(--shadow);border-radius:18px;padding:5px;margin-bottom:18px}
-.views button{border:0;background:none;border-radius:14px;min-height:50px;padding:0 6px;font-size:18px;color:var(--sub)}
-.views button.on{background:var(--main);color:var(--main-ink)}
+.views{display:grid;grid-template-columns:1fr 1fr;border-bottom:1.5px solid var(--line);margin-bottom:20px}
+.views button{border:0;background:none;min-height:52px;padding:0 6px;font-size:18px;color:var(--sub);position:relative}
+.views button.on{color:var(--main)}
+.views button.on::after{content:'';position:absolute;left:0;right:0;bottom:-1.5px;height:3px;border-radius:3px;background:var(--main)}
 /* 노래 신청 */
 .ask{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:20px 16px 16px}
 .ask h2{font-size:21px;margin:0 2px 14px}
@@ -194,7 +199,9 @@ body.sorting{cursor:grabbing}
 .term .acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:12px}
 .term .acts button{border:0;border-radius:14px;background:var(--soft);min-height:50px;font-size:17px}
 .term .acts .go{background:var(--main);color:var(--main-ink)}
-#roundTabs{margin:0 -16px 10px}
+#roundTabs{margin:0 -16px 12px;padding-block:0;gap:18px}
+#roundTabs .tab{border:0;background:none;border-radius:0;padding:0;min-height:44px;color:var(--sub);font:400 16px var(--body)}
+#roundTabs .tab.on{color:var(--main);font-family:var(--point);box-shadow:inset 0 -2px 0 var(--main)}
 .kk{display:none;position:fixed;inset:0;z-index:100;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:auto}
 .kakao .kk{display:flex}
 .kk h1{font-size:28px;margin:18px 0 10px}
@@ -429,7 +436,7 @@ body.sorting{cursor:grabbing}
       <button class="mode" id="modeVote"><i>🗳️</i>뭐 먹을지 정하기<small>먹고 싶은 걸 골라 1위를 뽑아요</small></button>
       <button class="mode" id="modeOrder"><i>🧾</i>주문 받기<small>각자 메뉴와 개수를 담아요</small></button>
     </div>
-    <div class="emojis" id="pemojis"></div>
+    <div class="emojis" id="pemojis" hidden></div>
     <div class="lines">
       <div><label for="pTitle">이름</label><input type="text" id="pTitle" maxlength="16" placeholder="예: 저녁 식사, 간식" autocomplete="off"></div>
       <div><label for="pLink">링크</label><input type="text" id="pLink" inputmode="url" placeholder="메뉴판 (선택)" autocomplete="off"><button type="button" class="tj" data-paste="pLink">붙여넣기</button></div>
@@ -715,7 +722,7 @@ function delPoll(){
 const pactBg = $('#pactBg'), resetBg = $('#resetBg');
 function openPollActions(){
   const p = curPoll(); if (!p || !ownsPoll(p)) return;
-  $('#pactTitle').textContent = (p.emoji || '🍽️') + ' ' + p.title;
+  $('#pactTitle').textContent = p.title;
   const w = word(p), act = isOrder(p) ? '담을' : '투표할';
   $('#pactEdit').replaceChildren(w + ' 수정하기', h('small', {}, '이름, 그림, 메뉴판 링크를 바꿔요'));
   $('#pactClose').replaceChildren(w + (p.closed ? ' 다시 열기' : ' 마감하기'), h('small', {}, p.closed ? `다시 ${act} 수 있게 열어요` : `더 이상 ${act} 수 없게 멈춰요`));
@@ -839,7 +846,14 @@ const EASE = 'cubic-bezier(.22,.8,.3,1)';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let drag = null;
 const running = new Map(); // 움직이는 도중에 다시 그려져도 끊기지 않게 이어 붙인다
-let lastSel = null;
+let lastSel = null, tabSeen = null;
+// 고른 투표 이름이 줄 밖으로 밀려 있으면 보이는 자리로 옮긴다
+function showTab(force){
+  if (S.view !== 'vote' || (!force && tabSeen === S.sel)) return;
+  const box = $('#tabs'), t = box.querySelector('.tab.on'); if (!t || !box.clientWidth) return;
+  tabSeen = S.sel; const a = t.getBoundingClientRect(), b = box.getBoundingClientRect();
+  if (a.left < b.left + 16) box.scrollLeft += a.left - b.left - 16; else if (a.right > b.right - 16) box.scrollLeft += a.right - b.right + 16;
+}
 const slides = k => /^(m:|b:|s:|t:|g:|add$)/.test(k);
 const paints = k => /^(v:|p:|t:)/.test(k);
 function move(el, frames, ms, delay = 0){
@@ -870,10 +884,10 @@ function leave(o){
 }
 function render(){
   if (drag){ drag.dirty = true; return; } // 누르거나 끄는 동안에는 카드를 새로 그리지 않는다
-  if (calm.matches || document.hidden || $('#main').hidden || !S.view) { draw(); drawSongs(); lastSel = S.sel; return; }
+  if (calm.matches || document.hidden || $('#main').hidden || !S.view) { draw(); drawSongs(); lastSel = S.sel; showTab(); return; }
   const old = snap(), tabsX = $('#tabs').scrollLeft;
   draw(); drawSongs();
-  if (S.view === 'vote') $('#tabs').scrollLeft = tabsX;
+  if (S.view === 'vote'){ $('#tabs').scrollLeft = tabsX; showTab(); }
   const now = performance.now(), els = new Map([...document.querySelectorAll('#main [data-k]')].map(el => [el.dataset.k, el]));
   const switched = lastSel !== S.sel; lastSel = S.sel;
   for (const [id, a] of running){
@@ -921,7 +935,7 @@ function draw(){
   // tabs
   const tabs = $('#tabs'); tabs.replaceChildren();
   [...S.polls].reverse().forEach(p => tabs.append(h('button', { 'data-k': 't:' + p.id, class: 'tab' + (p.id === S.sel ? ' on' : ''), onclick: () => selectPoll(p.id) },
-    (p.emoji || '🍽️') + ' ' + p.title, p.closed ? h('i', {}, '마감') : null)));
+    p.title, p.closed ? h('i', {}, '마감') : null)));
   tabs.hidden = S.polls.length < 2; // 하나뿐이면 아래 제목으로 충분하다
   $('#newPoll2').hidden = !S.got.polls;
 
@@ -946,7 +960,7 @@ function draw(){
   const okBoard = poll.link && /^https?:\/\//i.test(poll.link);
   $('#sumLink').hidden = order;
   $('#phead').replaceChildren(
-    h('div', { class: 'ptitle' + (S.polls.length > 1 ? ' dup' : '') }, h('h2', {}, (poll.emoji || '🍽️') + ' ' + poll.title), h('span', { class: 'pill' + (closed ? '' : ' open') }, closed ? '마감' : order ? '주문 받는 중' : '진행 중'),
+    h('div', { class: 'ptitle' + (S.polls.length > 1 ? ' dup' : '') }, h('h2', {}, poll.title), h('span', { class: 'pill' + (closed ? '' : ' open') }, closed ? '마감' : order ? '주문 받는 중' : '진행 중'),
       poll.byName ? h('span', { class: 'by' }, poll.byName + iga(poll.byName) + (order ? ' 받는 주문' : ' 만든 투표')) : null,
       ownsPoll(poll) ? h('button', { class: 'icon', 'aria-label': '투표 관리', onclick: openPollActions }) : null),
     order || okBoard ? h('div', { class: 'pacts' },
@@ -1438,7 +1452,7 @@ function setView(v){
   $('#viewWait').hidden = true; $('#voteView').hidden = v !== 'vote'; $('#songView').hidden = v !== 'song';
   [['#viewVote', 'vote'], ['#viewSong', 'song']].forEach(([id, k]) => { $(id).classList.toggle('on', v === k); $(id).setAttribute('aria-selected', String(v === k)); });
   $('#brandText').textContent = v === 'song' ? '오늘 뭐 들을까?' : '오늘 뭐 먹을까?';
-  if (v === 'vote') $('#tabs').scrollLeft = tabsLeft;
+  if (v === 'vote'){ $('#tabs').scrollLeft = tabsLeft; showTab(true); }
   history.replaceState(history.state, '', pageHash());
   scrollTo(0, S.scroll[v] || 0);
   if (!first) move(v === 'vote' ? $('#voteView') : $('#songView'), [{ opacity: 0, transform: `translateX(${v === 'song' ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], 320);
