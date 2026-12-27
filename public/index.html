@@ -172,8 +172,12 @@ body.sorting{cursor:grabbing}
 .lines .tj{flex:none;display:flex;align-items:center;min-height:44px;margin-right:7px;padding:0 14px;border-radius:11px;background:var(--soft);color:var(--ink);font-family:var(--point);font-size:16px;text-decoration:none}
 .ask p{color:var(--sub);font-size:15px;line-height:1.5;margin:10px 3px 0}
 .ask .send{display:block;width:100%;min-height:56px;margin-top:16px;border:0;border-radius:16px;background:var(--main);color:var(--main-ink);font-size:19px}
-.sheet .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.sheet .pair .field{padding:14px 16px}
+.lines button.tj{border:0}
+.sheet .lines{margin-top:16px}
+.sheet .lines label{width:60px}
+.tip{color:var(--sub);font-size:15px;line-height:1.5;margin:10px 3px 16px}
+.tip+.tip{margin-top:-12px}
+.sheet .lines+.srow{margin-top:16px}
 .link{border:0;background:none;color:var(--main);font:400 15px var(--body);text-decoration:underline;text-underline-offset:4px;padding:10px 0;white-space:nowrap}
 .term{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:16px}
 .term h2{font-size:20px;margin:0}
@@ -372,10 +376,10 @@ body.sorting{cursor:grabbing}
 <div class="sheet-bg" id="ownBg">
   <div class="sheet" role="dialog" aria-label="신청곡 고치기">
     <h3>신청곡 고치기</h3>
-    <input class="field" type="text" id="ownTitle" maxlength="60" placeholder="노래 제목" aria-label="노래 제목" autocomplete="off">
-    <div class="pair">
-      <input class="field" type="text" id="ownSinger" maxlength="40" placeholder="가수" aria-label="가수" autocomplete="off">
-      <input class="field" type="text" id="ownNo" maxlength="6" inputmode="numeric" placeholder="노래번호" aria-label="태진 노래번호" autocomplete="off">
+    <div class="lines">
+      <div><label for="ownTitle">제목</label><input type="text" id="ownTitle" maxlength="60" placeholder="노래 제목" autocomplete="off"></div>
+      <div><label for="ownSinger">가수</label><input type="text" id="ownSinger" maxlength="40" placeholder="가수 이름" autocomplete="off"></div>
+      <div><label for="ownNo">번호</label><input type="text" id="ownNo" maxlength="6" inputmode="numeric" placeholder="노래번호" autocomplete="off"></div>
     </div>
     <div class="srow"><button id="ownNoBtn">닫기</button><button class="go" id="ownGo">저장하기</button></div>
   </div>
@@ -384,11 +388,13 @@ body.sorting{cursor:grabbing}
 <div class="sheet-bg" id="sheetBg">
   <div class="sheet" role="dialog" aria-label="메뉴 올리기">
     <h3 id="menuSheetTitle">＋ 먹고 싶은 메뉴 올리기</h3>
-        <input class="field" type="text" id="inName" maxlength="20" placeholder="메뉴 이름 (예: 엽떡, 마라샹궈)" autocomplete="off">
-    <input class="field" type="text" id="inDesc" maxlength="30" placeholder="가게명이나 한마디 (선택)" autocomplete="off">
-    <input class="field" type="text" id="inLink" inputmode="url" placeholder="가게 정보·메뉴판 링크 (선택)" autocomplete="off">
-    <p class="sh">지도 앱에서 공유한 글을 통째로 붙여 넣어도 돼요. 주소만 골라서 저장해요.</p>
-    <p class="sh" id="autoHint"></p>
+    <div class="lines">
+      <div><label for="inName">메뉴</label><input type="text" id="inName" maxlength="20" placeholder="예: 엽떡, 마라샹궈" autocomplete="off"></div>
+      <div><label for="inDesc">한마디</label><input type="text" id="inDesc" maxlength="30" placeholder="가게 이름 등 (선택)" autocomplete="off"></div>
+      <div><label for="inLink">링크</label><input type="text" id="inLink" inputmode="url" placeholder="가게 링크 (선택)" autocomplete="off"><button type="button" class="tj" data-paste="inLink">붙여넣기</button></div>
+    </div>
+    <p class="tip">지도 앱에서 공유한 글을 복사하고 붙여넣기를 누르면 주소만 쏙 들어가요.</p>
+    <p class="tip" id="autoHint"></p>
     <div class="srow"><button id="cancel">닫기</button><button class="go" id="submit">추가</button></div>
   </div>
 </div>
@@ -401,9 +407,11 @@ body.sorting{cursor:grabbing}
       <button class="mode" id="modeOrder"><i>🧾</i>주문 받기<small>각자 메뉴와 개수를 담아요</small></button>
     </div>
     <div class="emojis" id="pemojis"></div>
-    <input class="field" type="text" id="pTitle" maxlength="16" placeholder="이름 (예: 저녁 식사, 간식, 추가 주문)" autocomplete="off">
-    <input class="field" type="text" id="pLink" inputmode="url" placeholder="메뉴판·가게 정보 링크 (선택)" autocomplete="off">
-    <p class="sh">링크를 넣으면 ‘메뉴판 보기’ 버튼이 생겨요. 지도 앱에서 공유한 글을 통째로 붙여 넣어도 돼요.</p>
+    <div class="lines">
+      <div><label for="pTitle">이름</label><input type="text" id="pTitle" maxlength="16" placeholder="예: 저녁 식사, 간식" autocomplete="off"></div>
+      <div><label for="pLink">링크</label><input type="text" id="pLink" inputmode="url" placeholder="메뉴판 (선택)" autocomplete="off"><button type="button" class="tj" data-paste="pLink">붙여넣기</button></div>
+    </div>
+    <p class="tip">링크를 넣으면 ‘메뉴판 보기’ 버튼이 생겨요. 지도 앱에서 공유한 글을 붙여 넣어도 돼요.</p>
     <label class="chk" id="pDefaultsRow"><input type="checkbox" id="pDefaults" checked> 기본 메뉴 4개로 시작하기 (피자·치킨·족발+막국수·떡볶이)</label>
     <div class="srow"><button id="pCancel">닫기</button><button class="go" id="pSubmit">투표 열기</button></div>
   </div>
@@ -1130,6 +1138,15 @@ function normLink(v){
   if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = 'https://' + v;
   try { const u = new URL(v); if (!/^https?:$/.test(u.protocol) || !/.\../.test(u.hostname)) return null; return u.href.length > 500 ? null : u.href; } catch(e){ return null; }
 }
+// 붙여넣기 버튼: 복사해 둔 글에서 주소만 골라 넣는다. 브라우저가 막으면 직접 붙여 넣는 방법을 알려 준다
+document.querySelectorAll('[data-paste]').forEach(b => b.onclick = async () => {
+  const box = $('#' + b.dataset.paste); let text;
+  try { text = await navigator.clipboard.readText(); }
+  catch(e){ box.focus(); return toast('링크 칸을 길게 눌러서 붙여넣기를 골라 주세요'); }
+  const t = (text || '').trim(), u = pickUrl(t) || (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(t) ? t : '');
+  if (!u) return toast(t ? '복사한 글에 주소가 없어요. 가게 링크를 복사해 주세요' : '복사한 내용이 없어요. 가게 링크를 먼저 복사해 주세요');
+  box.value = u; toast('링크를 넣었어요');
+});
 [$('#inLink'), $('#pLink')].forEach(linkIn => {
 linkIn.addEventListener('paste', e => {
   const u = pickUrl(e.clipboardData && e.clipboardData.getData('text'));
