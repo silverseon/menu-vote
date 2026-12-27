@@ -359,11 +359,11 @@ body.sorting{cursor:grabbing}
   <div id="pollBody" hidden>
     <div id="phead"></div>
 
-    <div id="popular"><div class="sec"><h2>🔥 지금 인기 메뉴</h2><button class="rbtn" id="rndBtn">🎲 랜덤 뽑기</button></div>
-    <div class="panel"><div class="bars" id="bars"></div></div></div>
-
     <div class="sec"><h2 id="gridTitle">메뉴 고르기</h2><small id="mcount"></small></div>
     <div class="grid" id="grid"></div>
+
+    <div id="popular"><div class="sec"><h2>🔥 지금 인기 메뉴</h2><button class="rbtn" id="rndBtn">🎲 랜덤 뽑기</button></div>
+    <div class="panel"><div class="bars" id="bars"></div></div></div>
 
     <div class="tools">
       <button class="link" id="sumLink">주문 취합</button>
@@ -939,7 +939,7 @@ function draw(){
 
   // poll head
   const total = list.reduce((a, o) => a + o.n, 0) + Object.values(sideN).reduce((a, n) => a + n, 0);
-  const guideText = closed ? word(poll) + (order ? '이' : '가') + ' 마감됐어요' : list.length ? '아래 카드에서 먹고 싶은 걸 눌러 주세요!' : poll.link ? '메뉴판을 보고 먹고 싶은 메뉴를 올려 주세요!' : '아래에서 먹고 싶은 메뉴를 올려 주세요!';
+  const guideText = closed ? word(poll) + (order ? '이' : '가') + ' 마감됐어요' : list.length ? '위 카드에서 먹고 싶은 걸 눌러 주세요!' : poll.link ? '메뉴판을 보고 먹고 싶은 메뉴를 올려 주세요!' : '먹고 싶은 메뉴를 올려 주세요!';
   const okBoard = poll.link && /^https?:\/\//i.test(poll.link);
   $('#sumLink').hidden = order;
   $('#phead').replaceChildren(
