@@ -287,7 +287,7 @@ body.sorting{cursor:grabbing}
 .sheet.tall{display:flex;flex-direction:column;overflow:hidden;height:88vh}
 .sheet.tall>*{flex:none}
 .sheet.tall #sumBody{flex:1;overflow:auto;overscroll-behavior:contain;margin:0 -4px 8px;padding:0 4px}
-.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:18px;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .35s cubic-bezier(.22,.8,.3,1);z-index:60;width:max-content;max-width:88vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px) + var(--kb,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:18px;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .35s cubic-bezier(.22,.8,.3,1),bottom .2s ease;z-index:60;width:max-content;max-width:88vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:359px){.wrap{padding-inline:12px}.top{gap:8px}.brand{font-size:19px;gap:7px}.brand img{width:34px;height:34px}.mechip{padding:10px 12px}.tabs{margin-inline:-12px;padding-inline:12px}.rbtn{padding:0 10px;font-size:15px}.vb{font-size:16px}.grid{gap:8px}}
 @media (min-width:640px){.wrap{padding:36px 28px 80px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.pacts{max-width:440px}.tabs{margin-inline:-28px;padding-inline:28px}}
@@ -556,8 +556,17 @@ let db = null, user = null, q = Promise.resolve(), toastT, armT;
 try { S.name = (localStorage.getItem('dv_name') || '').trim(); } catch(e){}
 
 function toast(t){
-  const el = $('#toast'); el.textContent = t; el.classList.add('show');
+  overKeyboard(); const el = $('#toast'); el.textContent = t; el.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2400);
+}
+// 키보드가 올라와 있으면 그 높이만큼 안내를 올린다 (안 그러면 키보드 뒤에 가려진다)
+const vv = window.visualViewport;
+function overKeyboard(){ const k = vv ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0; $('#toast').style.setProperty('--kb', (k > 60 ? Math.round(k) : 0) + 'px'); }
+if (vv) ['resize', 'scroll'].forEach(e => vv.addEventListener(e, overKeyboard));
+// 꼭 적어야 하는 칸이 비었을 때: 안내를 띄우고 그 칸으로 보낸다
+function need(id, msg){
+  const i = $(id), row = i.closest('.lines>div') || i;
+  toast(msg); row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); i.focus();
 }
 function showNotice(t){ const n = $('#notice'); n.textContent = t; n.style.display = t ? 'block' : 'none'; }
 
@@ -600,7 +609,7 @@ const sameName = (a, b) => normName(a) === normName(b);
 const voteOf = name => S.votes.find(v => sameName(v.name, name));
 function saveNick(){
   const v = $('#nick').value.trim().slice(0, 12);
-  if (!v){ const i = $('#nick'); i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake'); i.focus(); return; }
+  if (!v) return need('#nick', '이름을 적어 주세요');
   const prev = S.name; S.name = v; if (prev !== v) S.got.songs = false; /* 새 이름의 신청곡이 올 때까지는 '없어요'가 아니라 '불러오는 중' */ if (prev && prev !== v){ S.admin = ''; managing = false; try { localStorage.setItem('dv_manage', ''); } catch(e){} } // 이름을 바꾸면 전체 현황이 아니라 그 사람의 신청부터 보여 준다
   try { localStorage.setItem('dv_name', v); } catch(e){}
   flushQty(); S.optim = null;
@@ -1091,8 +1100,8 @@ $('#submit').onclick = async () => {
   if (poll.closed) return toast('이미 마감됐어요');
   const name = $('#inName').value.trim(), desc = $('#inDesc').value.trim();
   const link = normLink($('#inLink').value);
+  if (!name) return need('#inName', '메뉴 이름을 적어 주세요');
   if (link === null) return toast('인터넷 주소를 찾지 못했어요. https://로 시작하는 주소가 있는지 봐 주세요');
-  if (!name) return toast('메뉴 이름을 적어 주세요');
   if (curMenus().some(m => m.id !== S.editMenu && m.name.replace(/\s/g, '') === name.replace(/\s/g, ''))) return toast('이미 있는 메뉴예요');
   try {
     if (S.editMenu){
@@ -1130,7 +1139,7 @@ $('#pCancel').onclick = closePollSheet;
 pollBg.addEventListener('click', e => { if (e.target === pollBg) closePollSheet(); });
 $('#pSubmit').onclick = async () => {
   const title = $('#pTitle').value.trim(), link = normLink($('#pLink').value), editing = S.editPoll;
-  if (!title) return toast('이름을 적어 주세요');
+  if (!title) return need('#pTitle', '이름을 적어 주세요');
   if (link === null) return toast('인터넷 주소를 찾지 못했어요. https://로 시작하는 주소가 있는지 봐 주세요');
   const btn = $('#pSubmit'); if (btn.disabled) return; btn.disabled = true;
   try {
@@ -1197,7 +1206,7 @@ $('#sSubmit').onclick = async () => {
   const poll = curPoll(), name = $('#inSide').value.trim();
   if (!poll || !S.sideFor) return;
   if (poll.closed) return toast('이미 마감됐어요');
-  if (!name) return toast('사이드 이름을 적어 주세요');
+  if (!name) return need('#inSide', '사이드 이름을 적어 주세요');
   if (S.sides.some(x => x.menuId === S.sideFor && x.name.replace(/\s/g, '') === name.replace(/\s/g, ''))) return toast('이미 올라와 있어요. 이름을 눌러 선택해 주세요');
   try {
     const ref = db.collection('sides').doc();
@@ -1479,7 +1488,7 @@ $('#songForm').onsubmit = e => {
   e.preventDefault();
   if (!S.name.trim()) return nudge();
   const x = { title: $('#rqTitle').value.trim(), singer: $('#rqSinger').value.trim(), no: digits($('#rqNo').value) };
-  if (!x.title) { toast('노래 제목을 적어 주세요'); return $('#rqTitle').focus(); }
+  if (!x.title) return need('#rqTitle', '노래 제목을 적어 주세요');
   if (document.activeElement) document.activeElement.blur();
   if (!x.no) return askConfirm('번호 없이 신청할까요?', '노래번호가 비어 있어요. 접수되기 전까지 고치기에서 넣을 수 있어요.', '신청하기', () => sendSong(x));
   sendSong(x);
@@ -1528,6 +1537,7 @@ $('#passNo').onclick = () => closeLayer(passBg);
 passBg.addEventListener('click', e => { if (e.target === passBg) closeLayer(passBg); });
 $('#passForm').onsubmit = async e => {
   e.preventDefault(); const b = $('#passGo'), pass = $('#passIn').value; if (b.disabled) return;
+  if (!pass) return need('#passIn', '비밀번호를 적어 주세요');
   if (S.admin !== 'locked' && pass.length < 6) return toast('6자 이상으로 정해 주세요');
   b.disabled = true;
   try {
@@ -1541,7 +1551,7 @@ function editSong(x){ editing = x.id; $('#ownTitle').value = x.title; $('#ownSin
 $('#ownNoBtn').onclick = () => closeLayer(ownBg);
 ownBg.addEventListener('click', e => { if (e.target === ownBg) closeLayer(ownBg); });
 $('#ownGo').onclick = async () => {
-  const title = $('#ownTitle').value.trim(); if (!title) return toast('노래 제목을 적어 주세요');
+  const title = $('#ownTitle').value.trim(); if (!title) return need('#ownTitle', '노래 제목을 적어 주세요');
   const b = $('#ownGo'); if (b.disabled) return; b.disabled = true;
   try { await db.doc('songs/' + editing).update({ title, singer: $('#ownSinger').value.trim(), no: digits($('#ownNo').value) }); closeLayer(ownBg); toast('고쳤어요'); } catch(e){ if (e.code === 'got') toast('이미 접수돼서 고칠 수 없어요'); else if (NO_SONG[e.code]) toast(NO_SONG[e.code][0]); else songFail(); }
   b.disabled = false;
