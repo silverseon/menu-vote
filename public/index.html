@@ -160,16 +160,20 @@ body.sorting{cursor:grabbing}
 .views button{border:0;background:none;border-radius:14px;min-height:50px;padding:0 6px;font-size:18px;color:var(--sub)}
 .views button.on{background:var(--main);color:var(--main-ink)}
 /* 노래 신청 */
-.ask{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:16px}
-.ask h2{font-size:20px;margin:0 0 12px}
-.ask .field,.sheet .pair .field{background:var(--bg);padding:14px 16px}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.sheet .pair{margin-top:0}
-.ask .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.ask .acts>*{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:16px;font-family:var(--point);font-size:18px;text-decoration:none;padding:0 6px;border:0}
-.ask .tj{background:var(--soft);color:var(--ink)}
-.ask .send{background:var(--main);color:var(--main-ink)}
-.ask p{color:var(--sub);font-size:15px;line-height:1.5;margin:10px 2px 0}
+.ask{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:20px 16px 16px}
+.ask h2{font-size:21px;margin:0 2px 14px}
+.lines{border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+.lines:focus-within{border-color:var(--main)}
+.lines>div{display:flex;align-items:center;min-height:58px;padding-left:16px}
+.lines>div+div{border-top:1.5px solid var(--line)}
+.lines label{flex:none;width:52px;color:var(--sub);font:400 16px var(--body)}
+.lines input{flex:1;min-width:0;align-self:stretch;border:0;background:none;color:var(--ink);font:400 18px var(--body);padding:0 12px 0 0;outline:none}
+.lines input::placeholder{color:var(--sub);opacity:.65}
+.lines .tj{flex:none;display:flex;align-items:center;min-height:44px;margin-right:7px;padding:0 14px;border-radius:11px;background:var(--soft);color:var(--ink);font-family:var(--point);font-size:16px;text-decoration:none}
+.ask p{color:var(--sub);font-size:15px;line-height:1.5;margin:10px 3px 0}
+.ask .send{display:block;width:100%;min-height:56px;margin-top:16px;border:0;border-radius:16px;background:var(--main);color:var(--main-ink);font-size:19px}
+.sheet .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sheet .pair .field{padding:14px 16px}
 .link{border:0;background:none;color:var(--main);font:400 15px var(--body);text-decoration:underline;text-underline-offset:4px;padding:10px 0;white-space:nowrap}
 .term{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:16px}
 .term h2{font-size:20px;margin:0}
@@ -302,17 +306,13 @@ body.sorting{cursor:grabbing}
     </div>
     <form class="ask" id="songForm" hidden>
       <h2>듣고 싶은 노래를 신청해 주세요</h2>
-      <input class="field" type="text" id="rqTitle" maxlength="60" placeholder="노래 제목" aria-label="노래 제목" autocomplete="off">
-      <div class="pair">
-        <input class="field" type="text" id="rqSinger" maxlength="40" placeholder="가수" aria-label="가수" autocomplete="off">
-        <input class="field" type="text" id="rqNo" maxlength="6" inputmode="numeric" placeholder="노래번호" aria-label="태진 노래번호" autocomplete="off">
+      <div class="lines">
+        <div><label for="rqTitle">제목</label><input type="text" id="rqTitle" maxlength="60" placeholder="노래 제목" autocomplete="off"></div>
+        <div><label for="rqSinger">가수</label><input type="text" id="rqSinger" maxlength="40" placeholder="가수 이름" autocomplete="off"></div>
+        <div><label for="rqNo">번호</label><input type="text" id="rqNo" maxlength="6" inputmode="numeric" placeholder="노래번호" autocomplete="off"><a class="tj" id="tjLink" target="_blank" rel="noopener">번호 찾기</a></div>
       </div>
-      <div class="acts">
-        <a class="tj" id="tjLink" target="_blank" rel="noopener">번호 찾기</a>
-        <button class="send" type="submit" id="rqGo">신청하기</button>
-      </div>
-      <p>번호 찾기를 누르면 태진노래방 검색이 새 창으로 열려요. 적어 둔 내용은 그대로 남아 있어요.</p>
-      <p>다른 분이 먼저 신청한 노래는 신청할 수 없어요.</p>
+      <p>번호 찾기를 누르면 태진 검색이 새 창으로 열려요.</p>
+      <button class="send" type="submit" id="rqGo">신청하기</button>
     </form>
     <div class="term boss" id="roundBox" hidden></div>
     <div class="sec"><h2><span id="songHead">내 신청곡</span> <span id="songCount"></span></h2><button class="link" id="mgBtn" hidden></button></div>
