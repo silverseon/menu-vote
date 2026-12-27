@@ -19,8 +19,17 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <script>
-// 카카오톡 안에서 열리면 휴대폰 기본 브라우저로 자동으로 연다 (안 열려도 이 화면에서 그대로 쓸 수 있다)
-if (/KAKAOTALK/i.test(navigator.userAgent)) addEventListener('load', () => setTimeout(() => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); }, 200));
+// 카카오톡 안에서 열리면 휴대폰 기본 브라우저로 자동으로 연다.
+// 카카오톡 안의 화면은 닉네임을 따로 기억해서, 돌아왔을 때 다른 사람 화면으로 보일 수 있다. 그래서 안내로 덮어 둔다
+if (/KAKAOTALK/i.test(navigator.userAgent)){
+  document.documentElement.classList.add('kakao');
+  const go = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); };
+  addEventListener('load', () => {
+    document.getElementById('kkGo').onclick = go;
+    document.getElementById('kkStay').onclick = () => document.documentElement.classList.remove('kakao');
+    setTimeout(go, 200);
+  });
+}
 </script>
 <style>
 @font-face{font-family:"NSR";src:url(https://cdn.jsdelivr.net/npm/@kfonts/nanum-square-round@0.2.0/NanumSquareRoundR.woff2) format("woff2");font-display:swap}
@@ -187,6 +196,12 @@ body.sorting{cursor:grabbing}
 .term .acts button{border:0;border-radius:14px;background:var(--soft);min-height:50px;font-size:17px}
 .term .acts .go{background:var(--main);color:var(--main-ink)}
 #roundTabs{margin:0 -16px 10px}
+.kk{display:none;position:fixed;inset:0;z-index:100;background:var(--bg);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:auto}
+.kakao .kk{display:flex}
+.kk h1{font-size:28px;margin:18px 0 10px}
+.kk p{color:var(--sub);font-size:17px;line-height:1.6;margin:0 0 24px;word-break:keep-all}
+.kk .bigbtn{max-width:420px}
+.kk .link{margin-top:14px;color:var(--sub);font-size:16px;padding:12px}
 .link.admin{display:block;margin:34px auto 0;padding:12px 16px;color:var(--sub)}
 .songs{display:grid;gap:8px}
 .song{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px}
@@ -282,6 +297,13 @@ body.sorting{cursor:grabbing}
 </head>
 <body>
 
+<div class="kk" id="kk">
+  <img src="/character.png" alt="" width="120">
+  <h1>인터넷 앱에서 열었어요</h1>
+  <p>카카오톡 말고 새로 열린 화면에서 이용해 주세요.<br>열리지 않았다면 아래 버튼을 눌러 주세요.</p>
+  <button class="bigbtn" id="kkGo">인터넷 앱으로 열기</button>
+  <button class="link" id="kkStay">안 열려요. 여기서 볼게요</button>
+</div>
 <div class="wrap intro" id="intro" hidden>
   <img class="hero" src="/character.png" alt="">
   <h1>토로와 토큰이의 모임방</h1>
@@ -570,7 +592,7 @@ function showView(){
   $('#intro').hidden = has; $('#main').hidden = !has;
   $('#meName').textContent = S.name;
   move(has ? $('#main') : $('#intro'), [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], 420);
-  if (!has) setTimeout(() => $('#nick').focus(), 50);
+  if (!has && !document.documentElement.classList.contains('kakao')) setTimeout(() => $('#nick').focus(), 50);
 }
 // 이름이 같으면 어느 휴대폰에서 들어와도 같은 사람. 글자가 완전히 같아야 하고 띄어쓰기, 대소문자도 구분한다 (앞뒤 공백만 제거)
 const normName = n => (n || '').normalize('NFC').trim();
@@ -579,7 +601,7 @@ const voteOf = name => S.votes.find(v => sameName(v.name, name));
 function saveNick(){
   const v = $('#nick').value.trim().slice(0, 12);
   if (!v){ const i = $('#nick'); i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake'); i.focus(); return; }
-  const prev = S.name; S.name = v; if (prev !== v) S.got.songs = false; // 새 이름의 신청곡이 올 때까지는 '없어요'가 아니라 '불러오는 중' if (prev && prev !== v){ S.admin = ''; managing = false; try { localStorage.setItem('dv_manage', ''); } catch(e){} } // 이름을 바꾸면 전체 현황이 아니라 그 사람의 신청부터 보여 준다
+  const prev = S.name; S.name = v; if (prev !== v) S.got.songs = false; /* 새 이름의 신청곡이 올 때까지는 '없어요'가 아니라 '불러오는 중' */ if (prev && prev !== v){ S.admin = ''; managing = false; try { localStorage.setItem('dv_manage', ''); } catch(e){} } // 이름을 바꾸면 전체 현황이 아니라 그 사람의 신청부터 보여 준다
   try { localStorage.setItem('dv_name', v); } catch(e){}
   flushQty(); S.optim = null;
   const old = prev && !sameName(prev, v) ? voteOf(prev) : null, has = x => !!x && Object.keys(x.picks || {}).length > 0;
@@ -1432,7 +1454,7 @@ function drawSongs(){
   const list = boss ? S.songs.filter(x => pick === 'all' || x.roundId === pick) : S.songs.filter(x => sameName(x.byName, S.name)).map(x => ({ ...x, fixed: x.fixed || x.state === 'sung', state: x.state ? 'got' : '' })); // 불러주셨는지는 전체 현황에서만 보인다
   const wait = list.filter(x => x.state !== 'sung'), past = list.filter(x => x.state === 'sung').sort((a, b) => (b.sungAt || 0) - (a.sungAt || 0));
   $('#songCount').textContent = wait.length ? wait.length + '곡' : '';
-  $('#songHead').textContent = boss ? '모든 신청곡' : '내 신청곡';
+  $('#songHead').textContent = boss ? '모든 신청곡' : `${S.name}님 신청곡`;
   $('#mgBtn').hidden = S.admin !== 'open'; $('#adminGo').hidden = !S.admin || S.admin === 'open'; $('#mgBtn').textContent = boss ? '내 신청만 보기' : '전체 현황 보기'; $('#passBtn').hidden = !boss || !S.owner;
   $('#songList').replaceChildren(...(wait.length ? wait.map(songCard) : [h('div', { class: 'empty' }, !S.got.songs ? '불러오는 중…' : past.length ? '남은 신청곡이 없어요.' : '아직 신청한 노래가 없어요.')]));
   $('#songPast').hidden = !past.length; $('#pastTitle').textContent = `불러주신 노래 ${past.length}곡`;
@@ -1464,7 +1486,7 @@ $('#songForm').onsubmit = e => {
 };
 // 중복 검사는 서버가 한다. 다른 사람이 신청했다는 것만 알리고 누구인지는 알리지 않는다
 const NO_SONG = {
-  mine: ['이미 신청하신 노래예요', '내 신청곡에서 확인해 주세요.'],
+  mine: ['이미 신청하신 노래예요', '아래 신청곡 목록에서 확인해 주세요.'],
   dup: ['이미 신청된 노래예요', '다른 분이 먼저 신청했어요. 다른 노래를 신청해 주세요.'],
   fill: ['제목이 같은 노래가 있어요', '이미 신청된 노래와 제목이 같아요. 다른 노래라면 가수와 노래번호를 모두 적어 주세요.'],
   maybe: ['제목이 같은 노래가 있어요', '이미 신청된 노래와 제목이 같아요. 다른 노래라면 모임을 연 분께 말씀해 주세요.'],
