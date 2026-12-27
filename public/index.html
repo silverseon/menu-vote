@@ -579,7 +579,7 @@ const voteOf = name => S.votes.find(v => sameName(v.name, name));
 function saveNick(){
   const v = $('#nick').value.trim().slice(0, 12);
   if (!v){ const i = $('#nick'); i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake'); i.focus(); return; }
-  const prev = S.name; S.name = v; if (prev && prev !== v){ S.admin = ''; managing = false; try { localStorage.setItem('dv_manage', ''); } catch(e){} } // 이름을 바꾸면 전체 현황이 아니라 그 사람의 신청부터 보여 준다
+  const prev = S.name; S.name = v; if (prev !== v) S.got.songs = false; // 새 이름의 신청곡이 올 때까지는 '없어요'가 아니라 '불러오는 중' if (prev && prev !== v){ S.admin = ''; managing = false; try { localStorage.setItem('dv_manage', ''); } catch(e){} } // 이름을 바꾸면 전체 현황이 아니라 그 사람의 신청부터 보여 준다
   try { localStorage.setItem('dv_name', v); } catch(e){}
   flushQty(); S.optim = null;
   const old = prev && !sameName(prev, v) ? voteOf(prev) : null, has = x => !!x && Object.keys(x.picks || {}).length > 0;
@@ -589,7 +589,7 @@ function saveNick(){
   }
   renaming = false; syncLayer();
   showView(); pickView(); render(); if (!prev) window.scrollTo(0, 0);
-  if (prev !== v) API.start();
+  if (prev !== v) API.reload();
 }
 $('#nickGo').onclick = saveNick;
 $('#nick').addEventListener('keydown', e => { if (e.key === 'Enter') saveNick(); });
@@ -1369,6 +1369,7 @@ const API = (() => {
   api.round = act => send({ op: 'round', act });
   api.unlock = pass => call('/api', { method: 'POST', body: JSON.stringify({ op: 'unlock', actor: S.name, pass }) }).then(r => r.key);
   api.start = poll;
+  api.reload = () => { rev = ''; return poll(); }; // 이름이 바뀌면 처음부터 다시 받는다
   return api;
 })();
 
