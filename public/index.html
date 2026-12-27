@@ -469,6 +469,7 @@ body.sorting{cursor:grabbing}
       <button class="opt" id="resetMine"></button>
       <button class="opt danger" id="resetAll"></button>
     </div>
+    <p class="tip" id="resetWho" hidden></p>
     <div class="srow"><button id="resetCancel">닫기</button></div>
   </div>
 </div>
@@ -1353,11 +1354,13 @@ $('#resetVotes').onclick = () => {
   $('#resetTitle').textContent = w + ' 초기화';
   $('#resetMine').replaceChildren(`내 ${w}만 지우기`, h('small', {}, o ? '내가 담은 메뉴와 사이드만 비워요' : '내가 고른 메뉴와 사이드만 취소해요'));
   $('#resetAll').replaceChildren(`모두의 ${w} 지우기`, h('small', {}, o ? '메뉴는 남기고, 모든 사람이 담은 걸 비워요' : '메뉴는 남기고, 모든 사람의 표를 지워요'));
+  const own = ownsPoll(curPoll()); $('#resetAll').hidden = !own; $('#resetWho').hidden = own;
+  $('#resetWho').textContent = own ? '' : `모두의 ${w}${o ? '은' : '는'} 만든 분(${curPoll().byName}님)만 지울 수 있어요.`;
   openLayer(resetBg);
 };
 $('#resetAll').onclick = () => {
   closeLayer(resetBg);
-  const p = curPoll(); if (!p) return;
+  const p = curPoll(); if (!p || !ownsPoll(p)) return;
   askConfirm(isOrder(p) ? '모두의 주문을 지울까요?' : '모두의 투표를 지울까요?', `‘${p.title}’에서 모든 사람이 ${isOrder(p) ? '담은 주문이' : '고른 표가'} 사라져요. 되돌릴 수 없어요.`, '모두 지우기', () => {
     flushQty(); S.optim = null;
     q = q.then(() => db.resetPoll(p.id)).then(() => toast('모두 초기화했어요')).catch(() => toast('초기화하지 못했어요. 인터넷 연결을 확인해 주세요'));

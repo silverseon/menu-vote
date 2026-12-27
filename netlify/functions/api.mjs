@@ -99,8 +99,10 @@ async function vote(store, s, { name, changes }) {
 }
 
 // 한 투표에 딸린 모두의 표를 지운다 (메뉴와 사이드, 다른 투표의 표는 그대로)
-async function resetPoll(store, s, { id }) {
+// 모두의 표를 지우는 것은 그 투표를 만든 사람만
+async function resetPoll(store, s, { id, actor }) {
   if (!ID.test(id || '') || !has(s.polls, id)) throw new Bad('poll');
+  if (s.polls[id].byName && personId(s.polls[id].byName) !== personId(actor)) throw new Bad('owner');
   const inPoll = (k) => (k.startsWith('s:') ? s.sides[k.slice(2)] : s.menus[k])?.pollId === id;
   return Promise.all(Object.entries(s.votes).map(([vid, v]) => {
     const keep = Object.fromEntries(Object.entries(v.picks || {}).filter(([k]) => !inPoll(k)));
