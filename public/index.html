@@ -633,7 +633,7 @@ const voteOf = name => S.votes.find(v => sameName(v.name, name));
 function saveNick(){
   const v = $('#nick').value.trim().slice(0, 12);
   if (!v) return need('#nick', '이름을 적어 주세요');
-  const prev = S.name; S.name = v; if (prev !== v) S.got.songs = false; /* 새 이름의 신청곡이 올 때까지는 '없어요'가 아니라 '불러오는 중' */ if (prev && prev !== v){ S.admin = ''; managing = false; try { localStorage.setItem('dv_manage', ''); } catch(e){} } // 이름을 바꾸면 전체 현황이 아니라 그 사람의 신청부터 보여 준다
+  const prev = S.name; S.name = v; if (prev !== v) S.got.songs = false; /* 새 이름의 신청곡이 올 때까지는 '없어요'가 아니라 '불러오는 중' */ if (prev && prev !== v){ S.admin = ''; S.key = ''; managing = false; try { localStorage.removeItem('dv_key'); localStorage.setItem('dv_manage', ''); } catch(e){} } // 이름을 바꾸면 관리자를 잠근다. 다시 보려면 비밀번호를 넣어야 한다
   try { localStorage.setItem('dv_name', v); } catch(e){}
   flushQty(); S.optim = null;
   const old = prev && !sameName(prev, v) ? voteOf(prev) : null, has = x => !!x && Object.keys(x.picks || {}).length > 0;
@@ -1575,7 +1575,7 @@ const setBoss = v => { managing = v; try { localStorage.setItem('dv_manage', v ?
 function askPass(){
   const fresh = S.admin !== 'locked';
   $('#passTitle').textContent = S.admin === 'open' ? '비밀번호 바꾸기' : fresh ? '관리자 비밀번호 정하기' : '관리자 비밀번호';
-  $('#passMsg').textContent = S.admin === 'open' ? '바꾸면 다른 기기에서는 새 비밀번호로 다시 열어야 해요.' : fresh ? '이 비밀번호를 아는 사람은 누구나 모든 신청곡을 보고 관리할 수 있어요. 6자 이상으로, 다른 곳에서 쓰지 않는 것으로 정해 주세요.' : '관리자 비밀번호를 넣으면 모든 신청곡을 볼 수 있어요. 이 기기에서는 한 번만 넣으면 돼요.';
+  $('#passMsg').textContent = S.admin === 'open' ? '바꾸면 다른 기기에서는 새 비밀번호로 다시 열어야 해요.' : fresh ? '이 비밀번호를 아는 사람은 누구나 모든 신청곡을 보고 관리할 수 있어요. 6자 이상으로, 다른 곳에서 쓰지 않는 것으로 정해 주세요.' : '관리자 비밀번호를 넣으면 모든 신청곡을 볼 수 있어요. 이 휴대폰에서는 닉네임을 바꾸기 전까지 다시 묻지 않아요.';
   $('#passIn').value = ''; $('#passIn').autocomplete = fresh ? 'new-password' : 'current-password';
   openLayer(passBg); setTimeout(() => $('#passIn').focus(), 50);
 }
